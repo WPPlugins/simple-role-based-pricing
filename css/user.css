@@ -1,0 +1,7 @@
+/* Styles pour l'édition rapide et en masse */
+.bulk-edit-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
