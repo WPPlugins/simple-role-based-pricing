@@ -2,13 +2,14 @@
 /*
 Plugin Name: Simple Role Based Pricing
 Description: A lightweight plugin to set role-based pricing for WooCommerce products.
-Version: 1.0.0
+Version: 1.0.1
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 7.4
 Author: tlloancy
 Text Domain: simple-role-based-pricing
 License: GPLv2 or later
+Domain Path: /languages
 */
 defined('ABSPATH') or die('No script kiddies please!');
 
@@ -44,6 +45,7 @@ function simproba_activate() {
         post_type VARCHAR(20) NOT NULL DEFAULT 'product',
         discount_type ENUM('fixed', 'percentage', 'fixed_price') NOT NULL,
         discount_value DECIMAL(10,2) NOT NULL,
+        categories TEXT DEFAULT NULL,
         PRIMARY KEY (id),
         UNIQUE KEY unique_role_post_type (role, post_type)
     ) $charset_collate;";

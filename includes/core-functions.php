@@ -13,17 +13,14 @@ function simproba_debug_log($message, $active = true) {
         $log_dir = $upload_dir['basedir'] . '/simple-role-based-pricing';
         $log_file = $log_dir . '/simproba-debug.log';
 
-        // Create directory if it doesn't exist
         if (!file_exists($log_dir)) {
             if (!wp_mkdir_p($log_dir)) {
                 error_log("Simple Role Based Pricing: Impossible de créer le dossier de log $log_dir");
                 return;
             }
-            // Create an index.php to prevent directory browsing
             file_put_contents($log_dir . '/index.php', '<?php // Silence is golden');
         }
 
-        // Create log file if it doesn't exist
         if (!file_exists($log_file)) {
             if (!file_put_contents($log_file, '')) {
                 error_log("Simple Role Based Pricing: Impossible de créer le fichier de log $log_file");

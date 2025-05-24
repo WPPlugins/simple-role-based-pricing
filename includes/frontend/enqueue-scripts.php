@@ -11,6 +11,12 @@ function simproba_enqueue_scripts($hook) {
             '1.0.2',
             true
         );
+		wp_enqueue_style(
+            'simproba-admin',
+            plugins_url('css/admin.css', dirname(__DIR__)),
+            [],
+            '1.0.0'
+        );
         simproba_debug_log("Script admin.js chargé sur la page des paramètres WooCommerce (hook: $hook)");
     }
 
