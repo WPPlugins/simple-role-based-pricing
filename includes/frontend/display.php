@@ -69,8 +69,7 @@ function simproba_custom_price_html($price_html, $product) {
                     continue;
                 }
             } else {
-                simproba_debug_log('Aucune catégorie spécifiée, règle ignorée pour le rôle ' . $role . ' pour le produit ' . $product->get_id());
-                continue;
+                simproba_debug_log('Aucune catégorie spécifiée, remise appliquée à tous les produits pour le rôle ' . $role . ' pour le produit ' . $product->get_id());
             }
 
             $original_price = floatval($product->get_regular_price());

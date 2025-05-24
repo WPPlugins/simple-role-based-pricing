@@ -3,6 +3,7 @@ defined('ABSPATH') or die('No direct access!');
 
 class Simproba_Pricing {
     public function __construct() {
+        simproba_debug_log('Hooks de prix enregistrés pour Simproba_Pricing');
         add_filter('woocommerce_product_get_price', [$this, 'apply_role_based_pricing'], 100, 2);
         add_filter('woocommerce_product_get_regular_price', [$this, 'apply_role_based_pricing'], 100, 2);
         add_filter('woocommerce_product_variation_get_price', [$this, 'apply_role_based_pricing'], 100, 2);
@@ -76,8 +77,7 @@ class Simproba_Pricing {
                         continue;
                     }
                 } else {
-                    simproba_debug_log('Étape P18: Aucune catégorie spécifiée, règle ignorée pour le rôle ' . $role);
-                    continue;
+                    simproba_debug_log('Étape P18: Aucune catégorie spécifiée, remise appliquée à tous les produits pour le rôle ' . $role);
                 }
 
                 $discount_value = floatval($rule->discount_value);
