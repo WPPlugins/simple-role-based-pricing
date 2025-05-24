@@ -74,7 +74,7 @@ function simproba_add_settings_page($settings) {
                     'title' => esc_html__('Select Role', 'simple-role-based-pricing'),
                     'id'    => 'simproba_role_selector',
                     'type'  => 'select',
-                    'options' => $roles,
+                    'options' => array_combine(array_keys($roles), array_map(function($name) { return __($name, 'simple-role-based-pricing'); }, $roles)),
                     'desc'  => esc_html__('Select a role to configure its pricing settings.', 'simple-role-based-pricing'),
                     'css'   => 'min-width: 200px;',
                 ),

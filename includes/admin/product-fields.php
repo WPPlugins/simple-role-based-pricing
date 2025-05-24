@@ -9,7 +9,7 @@ function simproba_product_fields() {
     foreach ($roles as $role) {
         woocommerce_wp_text_input([
             'id' => "simproba_price_$role",
-            'label' => sprintf(esc_html__('Price for %s', 'simple-role-based-pricing'), esc_html(ucfirst($role))),
+            'label' => sprintf(esc_html__('Price for %s', 'simple-role-based-pricing'), esc_html__(ucfirst($role), 'simple-role-based-pricing')),
             'desc_tip' => true,
             'description' => esc_html__('Enter a fixed price for this role (leave empty to use discount or default price).', 'simple-role-based-pricing'),
             'value' => esc_attr(get_post_meta(get_the_ID(), "simproba_price_$role", true)),
@@ -17,7 +17,7 @@ function simproba_product_fields() {
 
         woocommerce_wp_select([
             'id' => "simproba_discount_type_$role",
-            'label' => sprintf(esc_html__('Discount Type for %s', 'simple-role-based-pricing'), esc_html(ucfirst($role))),
+            'label' => sprintf(esc_html__('Discount Type for %s', 'simple-role-based-pricing'), esc_html__(ucfirst($role), 'simple-role-based-pricing')),
             'options' => [
                 '' => esc_html__('None', 'simple-role-based-pricing'),
                 'percentage' => esc_html__('Percentage', 'simple-role-based-pricing'),
@@ -28,7 +28,7 @@ function simproba_product_fields() {
 
         woocommerce_wp_text_input([
             'id' => "simproba_discount_value_$role",
-            'label' => sprintf(esc_html__('Discount Value for %s', 'simple-role-based-pricing'), esc_html(ucfirst($role))),
+            'label' => sprintf(esc_html__('Discount Value for %s', 'simple-role-based-pricing'), esc_html__(ucfirst($role), 'simple-role-based-pricing')),
             'desc_tip' => true,
             'description' => esc_html__('Enter the discount value (percentage or fixed amount).', 'simple-role-based-pricing'),
             'value' => esc_attr(get_post_meta(get_the_ID(), "simproba_discount_value_$role", true)),
