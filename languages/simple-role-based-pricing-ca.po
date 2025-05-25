@@ -112,3 +112,35 @@ msgstr "Editar en massa els preus de diversos productes."
 #: README.md
 msgid "Quick edit support for individual products."
 msgstr "Suport d’edició ràpida per a productes individuals."
+
+#: includes/admin/admin-settings.php
+msgid "Administrator"
+msgstr "Administrateur"
+
+#: includes/admin/admin-settings.php
+msgid "Editor"
+msgstr "Éditeur"
+
+#: includes/admin/admin-settings.php
+msgid "Author"
+msgstr "Auteur"
+
+#: includes/admin/admin-settings.php
+msgid "Contributor"
+msgstr "Contributeur"
+
+#: includes/admin/admin-settings.php
+msgid "Subscriber"
+msgstr "Abonné"
+
+#: includes/admin/admin-settings.php
+msgid "Customer"
+msgstr "Client"
+
+#: includes/admin/admin-settings.php
+msgid "Shop manager"
+msgstr "Gestionnaire de boutique"
+
+#: includes/admin/admin-settings.php
+msgid "Translator"
+msgstr "Traducteur"
