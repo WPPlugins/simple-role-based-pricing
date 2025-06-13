@@ -2,7 +2,7 @@
 /*
 Plugin Name: Simple Role Based Pricing
 Description: A lightweight plugin to set role-based pricing for WooCommerce products.
-Version: 1.0.4
+Version: 1.0.5
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 7.4
@@ -12,6 +12,14 @@ License: GPLv2 or later
 Domain Path: /languages
 */
 defined('ABSPATH') or die('No script kiddies please!');
+
+if (!extension_loaded('mbstring')) {
+    simproba_debug_log('Erreur : l\'extension PHP mbstring est requise mais non activée.');
+    add_action('admin_notices', function() {
+        echo '<div class="error"><p><strong>Simple Role Based Pricing :</strong> L\'extension PHP mbstring est requise pour fonctionner correctement. Veuillez l\'activer sur votre serveur.</p></div>';
+    });
+    return;
+}
 
 require_once plugin_dir_path(__FILE__) . 'includes/core-functions.php';
 simproba_debug_log('Plugin Simple Role Based Pricing chargé.');
