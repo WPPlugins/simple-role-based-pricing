@@ -1,0 +1,37 @@
+*** Simple Role Based Pricing Changelog ***
+
+2025-08-21 - version 1.0.9
+* Added: changelog.txt file for WooCommerce Marketplace submission.
+* Tweak: Ensured compliance with WooCommerce submission requirements.
+
+2025-07-01 - version 1.0.8
+* Added: Changelog section to readme.txt for WooCommerce Marketplace submission.
+* Tweak: Updated documentation for clarity.
+
+2025-07-01 - version 1.0.7
+* Fixed: Improved compatibility with WooCommerce 9.0.
+* Added: Support for variable product pricing per user role.
+* Tweak: Optimized debug logging for better performance.
+
+2025-06-13 - version 1.0.6
+* Added: Category restriction option for role-based pricing.
+* Fixed: Bug in Quick Edit pricing for specific user roles.
+
+2025-05-25 - version 1.0.5
+* Added: Crash Handling.
+* Fixed: This plugin won't crash anymore if the required packages are not installed but simply warn the user.
+
+2025-05-25 - version 1.0.4
+* Added: Dynamic Translation.
+
+2025-05-24 - version 1.0.3
+* Added: Translation.
+
+2025-05-24 - version 1.0.2
+* Fixed: Better Category Handling.
+
+2025-05-21 - version 1.0.1
+* Added: New Style.
+
+2024-05-21 - version 1.0.0
+* Added: First version.
