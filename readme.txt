@@ -5,7 +5,7 @@
 **Requires at least**: 5.0  
 **Tested up to**: 6.8  
 **Requires PHP**: 7.4  
-**Stable Tag**: 1.0.7  
+**Stable Tag**: 1.0.8  
 **License**: GPLv2 or later  
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -61,3 +61,36 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
 - To view logs:
   ```bash
   tail -n 200 /var/www/html/wordpress/wp-content/uploads/simple-role-based-pricing/simproba-debug.log```
+
+== Changelog ==
+= 1.0.8 =
+* Added: Changelog section to readme.txt for WooCommerce Marketplace submission.
+* Tweak: Updated documentation for clarity.
+
+= 1.0.7 =
+* Fixed: Improved compatibility with WooCommerce 9.0.
+* Added: Support for variable product pricing per user role.
+* Tweak: Optimized debug logging for better performance.
+
+= 1.0.6 =
+* Added: Category restriction option for role-based pricing.
+* Fixed: Bug in Quick Edit pricing for specific user roles.
+
+= 1.0.5 =
+* Added: Crash Handling.
+* Fixed: This plugin won't crash anymore if the required packages are not installed but simply warn the user. 
+
+= 1.0.4 =
+* Added: Dynamic Translation.
+
+= 1.0.3 =
+* Added: Translation.
+
+= 1.0.2 =
+* Fixed: Better Category Handling.
+
+= 1.0.1 =
+* Added: New STyle.
+
+= 1.0.0 =
+* Added: First version.
