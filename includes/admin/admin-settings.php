@@ -1,17 +1,17 @@
 <?php
+
 defined('ABSPATH') or die('No direct access!');
 
 simproba_debug_log('Étape 0: Fichier admin-settings.php chargé.');
 
 add_filter('woocommerce_get_settings_pages', 'simproba_add_settings_page', 30);
+
 function simproba_add_settings_page($settings) {
     simproba_debug_log('Étape 1: Ajout de la page de paramètres Role Based Pricing.');
-
     global $wpdb;
     $table_name = $wpdb->prefix . 'simproba_settings';
     $charset_collate = $wpdb->get_charset_collate();
-
-    $sql = "CREATE TABLE $table_name (
+    $sql = "CREATE TABLE `$table_name` (
         id INT(11) UNSIGNED AUTO_INCREMENT,
         role VARCHAR(50) NOT NULL,
         enable VARCHAR(3) DEFAULT 'no',
@@ -22,22 +22,20 @@ function simproba_add_settings_page($settings) {
         PRIMARY KEY (id),
         UNIQUE KEY unique_role_post_type (role, post_type)
     ) $charset_collate;";
-
-    simproba_debug_log('Étape 2: Vérification de l\'existence de la table $table_name.');
-    if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
+    simproba_debug_log('Étape 2: Vérification de l\'existence de la table `$table_name`.');
+    if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) != $table_name) {
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-        simproba_debug_log('Étape 3: Table $table_name absente, tentative de création.');
+        simproba_debug_log('Étape 3: Table `$table_name` absente, tentative de création.');
         dbDelta($sql);
-        if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") == $table_name) {
-            simproba_debug_log('Étape 4: Table $table_name créée avec succès.');
+        if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) == $table_name) {
+            simproba_debug_log('Étape 4: Table `$table_name` créée avec succès.');
         } else {
-            simproba_debug_log('Étape 5: Erreur - Échec de la création de la table $table_name. Erreur: ' . $wpdb->last_error);
+            simproba_debug_log('Étape 5: Erreur - Échec de la création de la table `$table_name`. Erreur: ' . $wpdb->last_error);
             return;
         }
     } else {
-        simproba_debug_log('Étape 6: Table $table_name déjà présente.');
+        simproba_debug_log('Étape 6: Table `$table_name` déjà présente.');
     }
-
     class Simproba_Settings_Role_Pricing extends WC_Settings_Page {
         public function __construct() {
             $this->id = 'role_pricing';
@@ -45,11 +43,9 @@ function simproba_add_settings_page($settings) {
             simproba_debug_log('Étape 7: Classe Simproba_Settings_Role_Pricing instanciée.');
             parent::__construct();
         }
-
         public function get_settings() {
             simproba_debug_log('Étape 8: Récupération des paramètres Role Based Pricing.');
             $roles = wp_roles()->get_names();
-
             $categories = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false]);
             $category_options = [];
             if (is_wp_error($categories)) {
@@ -62,54 +58,50 @@ function simproba_add_settings_page($settings) {
                 }
                 simproba_debug_log('Étape 11: Catégories trouvées: ' . print_r(array_keys($category_options), true));
             }
-
             $settings = array(
                 array(
                     'title' => esc_html__('Role Based Pricing Settings', 'simple-role-based-pricing'),
-                    'type'  => 'title',
-                    'id'    => 'simproba_settings',
-                    'desc'  => esc_html__('Configure global pricing rules for user roles.', 'simple-role-based-pricing'),
+                    'type' => 'title',
+                    'id' => 'simproba_settings',
+                    'desc' => esc_html__('Configure global pricing rules for user roles.', 'simple-role-based-pricing'),
                 ),
                 array(
                     'title' => esc_html__('Select Role', 'simple-role-based-pricing'),
-                    'id'    => 'simproba_role_selector',
-                    'type'  => 'select',
-                    'options' => array_combine(array_keys($roles), array_map(function($name) { return __($name, 'simple-role-based-pricing'); }, $roles)),
-                    'desc'  => esc_html__('Select a role to configure its pricing settings.', 'simple-role-based-pricing'),
-                    'css'   => 'min-width: 200px;',
+                    'id' => 'simproba_role_selector',
+                    'type' => 'select',
+                    'options' => array_combine(array_keys($roles), array_map(function($name) { return esc_html($name); }, $roles)),
+                    'desc' => esc_html__('Select a role to configure its pricing settings.', 'simple-role-based-pricing'),
+                    'css' => 'min-width: 200px;',
                 ),
                 array(
                     'title' => esc_html__('Apply To', 'simple-role-based-pricing'),
-                    'id'    => 'simproba_apply_to',
-                    'type'  => 'select',
+                    'id' => 'simproba_apply_to',
+                    'type' => 'select',
                     'options' => [
                         'all' => __('All Products', 'simple-role-based-pricing'),
                         'categories' => __('Specific Categories', 'simple-role-based-pricing'),
                     ],
-                    'desc'  => esc_html__('Choose whether to apply pricing to all products or specific categories.', 'simple-role-based-pricing'),
-                    'css'   => 'min-width: 200px;',
+                    'desc' => esc_html__('Choose whether to apply pricing to all products or specific categories.', 'simple-role-based-pricing'),
+                    'css' => 'min-width: 200px;',
                 ),
                 array(
                     'type' => 'sectionend',
-                    'id'   => 'simproba_settings',
+                    'id' => 'simproba_settings',
                 ),
             );
-
             simproba_debug_log('Étape 12: Paramètres générés avec ' . count($category_options) . ' catégories.');
             return apply_filters('woocommerce_get_settings_' . $this->id, $settings);
         }
-
         public function output() {
             simproba_debug_log('Étape 13: Début de output() pour Role Based Pricing.');
             global $wpdb;
             $table_name = $wpdb->prefix . 'simproba_settings';
-            simproba_debug_log('Étape 14: Chargement des données depuis $table_name.');
-            $db_settings = $wpdb->get_results("SELECT role, enable, discount_type, discount_value, categories FROM $table_name WHERE post_type = 'product'");
+            simproba_debug_log('Étape 14: Chargement des données depuis `$table_name`.');
+            $db_settings = $wpdb->get_results($wpdb->prepare("SELECT role, enable, discount_type, discount_value, categories FROM `$table_name` WHERE post_type = %s", 'product'));
             simproba_debug_log('Étape 15: Résultat brut de la requête SQL: ' . print_r($db_settings, true));
             if ($wpdb->last_error) {
                 simproba_debug_log('Étape 16: Erreur lors du chargement des données: ' . $wpdb->last_error);
             }
-
             $db_settings_map = [];
             foreach ($db_settings as $setting) {
                 $db_settings_map[$setting->role] = [
@@ -122,10 +114,8 @@ function simproba_add_settings_page($settings) {
                 simproba_debug_log('Étape 17: Mapping pour le rôle ' . $setting->role . ': ' . print_r($db_settings_map[$setting->role], true));
             }
             simproba_debug_log('Étape 18: Settings map complet: ' . print_r($db_settings_map, true));
-
             $roles = wp_roles()->get_names();
             parent::output();
-
             $categories = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false]);
             $category_options = [];
             if (is_wp_error($categories)) {
@@ -182,17 +172,14 @@ function simproba_add_settings_page($settings) {
             simproba_debug_log('Étape 23: Rendu des sections category_selector et role_fields dans output. Champs cachés générés pour tous les rôles.');
             simproba_debug_log('Étape 24: Fin de output() pour Role Based Pricing.');
         }
-
         public function save() {
             simproba_debug_log('Étape 25: Début de la sauvegarde des paramètres Role Based Pricing (POST).');
             simproba_debug_log('Étape 26: POST data reçus: ' . print_r($_POST, true));
-
             if (!isset($_POST['simproba_settings_nonce'])) {
                 simproba_debug_log('Étape 27: Erreur - Nonce absent (POST). Arrêt de la sauvegarde.');
                 return;
             }
             simproba_debug_log('Étape 28: Nonce présent dans POST.');
-
             $nonce = sanitize_text_field(wp_unslash($_POST['simproba_settings_nonce']));
             simproba_debug_log('Étape 29: Nonce reçu: ' . $nonce);
             if (!wp_verify_nonce($nonce, 'simproba_settings_nonce')) {
@@ -200,20 +187,16 @@ function simproba_add_settings_page($settings) {
                 return;
             }
             simproba_debug_log('Étape 31: Nonce vérifié avec succès.');
-
             if (!current_user_can('manage_woocommerce')) {
                 simproba_debug_log('Étape 32: Erreur - Utilisateur non autorisé à gérer les paramètres WooCommerce (POST). Arrêt de la sauvegarde.');
                 return;
             }
             simproba_debug_log('Étape 33: Permissions utilisateur vérifiées.');
-
             global $wpdb;
             $table_name = $wpdb->prefix . 'simproba_settings';
             simproba_debug_log('Étape 34: Tableau cible: ' . $table_name);
-
             $roles = wp_roles()->get_names();
             simproba_debug_log('Étape 35: Rôles disponibles: ' . print_r($roles, true));
-
             simproba_debug_log('Étape 36: Tentative de suppression des anciennes données pour post_type=product.');
             $delete_result = $wpdb->delete($table_name, array('post_type' => 'product'));
             if ($delete_result === false) {
@@ -221,7 +204,6 @@ function simproba_add_settings_page($settings) {
                 return;
             }
             simproba_debug_log('Étape 38: Suppression des anciennes données réussie.');
-
             foreach ($roles as $role => $name) {
                 simproba_debug_log('Étape 39: Traitement du rôle: ' . $role);
                 $enable = isset($_POST["simproba_enable_${role}"]) ? sanitize_text_field($_POST["simproba_enable_${role}"]) : 'no';
@@ -230,15 +212,13 @@ function simproba_add_settings_page($settings) {
                     $discount_type = isset($_POST["simproba_discount_type_${role}"]) ? sanitize_text_field($_POST["simproba_discount_type_${role}"]) : 'percentage';
                     $discount_value = isset($_POST["simproba_discount_value_${role}"]) ? floatval($_POST["simproba_discount_value_${role}"]) : 0;
                     $apply_to = isset($_POST["simproba_apply_to_${role}"]) ? sanitize_text_field($_POST["simproba_apply_to_${role}"]) : 'all';
-                    $categories = isset($_POST["simproba_categories_${role}"]) ? json_decode(stripslashes($_POST["simproba_categories_${role}"]), true) : [];
+                    $categories = isset($_POST["simproba_categories_${role}"]) ? json_decode(sanitize_text_field(wp_unslash($_POST["simproba_categories_${role}"])), true) : [];
                     simproba_debug_log('Étape 41: Rôle ' . $role . ' - Champs reçus: enable=' . $enable . ', type=' . $discount_type . ', valeur=' . $discount_value . ', apply_to=' . $apply_to . ', categories=' . json_encode($categories));
-
                     if (!is_array($categories)) {
                         simproba_debug_log('Étape 42: Erreur - Categories invalides pour le rôle ' . $role . '. Valeur reçue: ' . ($_POST["simproba_categories_${role}"] ?? 'aucune'));
                         $categories = [];
                     }
                     $categories = array_map('intval', $categories);
-
                     if (!in_array($discount_type, ['fixed', 'percentage', 'fixed_price'], true)) {
                         simproba_debug_log('Étape 43: Erreur - Type de remise invalide pour le rôle ' . $role . ': ' . $discount_type);
                         continue;
@@ -248,7 +228,6 @@ function simproba_add_settings_page($settings) {
                         continue;
                     }
                     simproba_debug_log('Étape 45: Sauvegarde pour le rôle ' . $role . ': enable=' . $enable . ', type=' . $discount_type . ', valeur=' . $discount_value . ', apply_to=' . $apply_to . ', categories=' . json_encode($categories));
-
                     $insert_result = $wpdb->insert(
                         $table_name,
                         array(
@@ -270,13 +249,11 @@ function simproba_add_settings_page($settings) {
                     simproba_debug_log('Étape 48: Rôle ' . $role . ' non activé (enable=' . $enable . ').');
                 }
             }
-
             simproba_debug_log('Étape 49: Appel de parent::save().');
             parent::save();
             simproba_debug_log('Étape 50: Fin de la sauvegarde des paramètres Role Based Pricing (POST).');
         }
     }
-
     simproba_debug_log('Étape 51: Création de l\'instance Simproba_Settings_Role_Pricing.');
     $settings[] = new Simproba_Settings_Role_Pricing();
     simproba_debug_log('Étape 52: Page Role Based Pricing ajoutée au tableau des paramètres.');

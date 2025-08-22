@@ -1,5 +1,10 @@
 *** Simple Role Based Pricing Changelog ***
 
+2025-08-22 - version 1.1.0
+* Fixed: Addressed security issues from QIT tests (data sanitization, SQL queries, nonces).
+* Fixed: Corrected WordPress.org Plugin Check violations (internationalization, WP_Filesystem).
+* Tweak: Ensured changelog.txt compliance.
+
 2025-08-21 - version 1.0.9
 * Added: changelog.txt file for WooCommerce Marketplace submission.
 * Tweak: Ensured compliance with WooCommerce submission requirements.

@@ -1,4 +1,5 @@
 <?php
+
 defined('ABSPATH') or die('No direct access!');
 
 class Simproba_Pricing {
@@ -12,26 +13,21 @@ class Simproba_Pricing {
 
     public function apply_role_based_pricing($price, $product) {
         simproba_debug_log('Étape P1: Application de la tarification pour le produit ID ' . $product->get_id() . ', Titre: ' . $product->get_title() . ', Prix initial: ' . $price);
-
         if (!is_user_logged_in()) {
             simproba_debug_log('Étape P2: Utilisateur non connecté, prix inchangé: ' . $price);
             return $price;
         }
-
         $user = wp_get_current_user();
         $user_roles = $user->roles;
         simproba_debug_log('Étape P3: Rôles de l\'utilisateur: ' . print_r($user_roles, true));
-
         global $wpdb;
         $table_name = $wpdb->prefix . 'simproba_settings';
-        $rules = $wpdb->get_results("SELECT role, enable, discount_type, discount_value, categories FROM $table_name WHERE post_type = 'product' AND enable = 'yes'");
+        $rules = $wpdb->get_results($wpdb->prepare("SELECT role, enable, discount_type, discount_value, categories FROM `$table_name` WHERE post_type = %s AND enable = %s", 'product', 'yes'));
         simproba_debug_log('Étape P4: Règles récupérées: ' . print_r($rules, true));
-
         if (empty($rules)) {
             simproba_debug_log('Étape P5: Aucune règle active, prix inchangé: ' . $price);
             return $price;
         }
-
         $product_categories = wp_get_post_terms($product->get_id(), 'product_cat', ['fields' => 'ids']);
         if (is_wp_error($product_categories)) {
             simproba_debug_log('Étape P6: Erreur dans wp_get_post_terms: ' . $product_categories->get_error_message());
@@ -39,29 +35,24 @@ class Simproba_Pricing {
         }
         $product_categories = array_map('intval', $product_categories);
         simproba_debug_log('Étape P7: Catégories du produit ID ' . $product->get_id() . ': ' . print_r($product_categories, true));
-
         foreach ($user_roles as $role) {
             foreach ($rules as $rule) {
                 if ($rule->role !== $role) {
                     simproba_debug_log('Étape P8: Rôle ' . $role . ' ne correspond pas à la règle pour ' . $rule->role);
                     continue;
                 }
-
                 simproba_debug_log('Étape P9: Vérification de la règle pour le rôle ' . $role);
                 $rule_categories_raw = $rule->categories;
                 simproba_debug_log('Étape P10: Catégories brutes de la règle: ' . print_r($rule_categories_raw, true));
                 $rule_categories = $rule_categories_raw ? json_decode($rule_categories_raw, true) : [];
                 simproba_debug_log('Étape P11: Catégories décodées de la règle: ' . print_r($rule_categories, true));
                 simproba_debug_log('Étape P12: Type de rule_categories: ' . gettype($rule_categories));
-
                 if (!is_array($rule_categories)) {
                     simproba_debug_log('Étape P13: Erreur - rule_categories n\'est pas un tableau, règle ignorée pour le rôle ' . $role);
                     continue;
                 }
-
                 $rule_categories = array_map('intval', $rule_categories);
                 simproba_debug_log('Étape P14: Catégories converties en entiers: ' . print_r($rule_categories, true));
-
                 if (!empty($rule_categories)) {
                     $has_matching_category = false;
                     foreach ($product_categories as $cat_id) {
@@ -79,10 +70,8 @@ class Simproba_Pricing {
                 } else {
                     simproba_debug_log('Étape P18: Aucune catégorie spécifiée, remise appliquée à tous les produits pour le rôle ' . $role);
                 }
-
                 $discount_value = floatval($rule->discount_value);
                 simproba_debug_log('Étape P19: Application de la remise pour le rôle ' . $role . ': type=' . $rule->discount_type . ', valeur=' . $discount_value);
-
                 switch ($rule->discount_type) {
                     case 'percentage':
                         $new_price = $price * (1 - $discount_value / 100);
@@ -102,7 +91,6 @@ class Simproba_Pricing {
                 }
             }
         }
-
         simproba_debug_log('Étape P24: Aucune règle applicable, prix inchangé: ' . $price);
         return $price;
     }

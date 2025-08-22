@@ -1,5 +1,8 @@
 <?php
+
 defined('ABSPATH') or die('No direct access!');
+
+require_once ABSPATH . 'wp-admin/includes/file.php';
 
 $GLOBALS["simproba_is_debug_active"] = true;
 
@@ -8,11 +11,9 @@ function simproba_debug_log($message, $active = true) {
         if (is_array($message) || is_object($message)) {
             $message = print_r($message, true);
         }
-
         $upload_dir = wp_upload_dir();
         $log_dir = $upload_dir['basedir'] . '/simple-role-based-pricing';
         $log_file = $log_dir . '/simproba-debug.log';
-
         if (!file_exists($log_dir)) {
             if (!wp_mkdir_p($log_dir)) {
                 error_log("Simple Role Based Pricing: Impossible de créer le dossier de log $log_dir");
@@ -20,22 +21,27 @@ function simproba_debug_log($message, $active = true) {
             }
             file_put_contents($log_dir . '/index.php', '<?php // Silence is golden');
         }
-
         if (!file_exists($log_file)) {
             if (!file_put_contents($log_file, '')) {
                 error_log("Simple Role Based Pricing: Impossible de créer le fichier de log $log_file");
                 return;
             }
-            chmod($log_file, 0644);
         }
-
-        if (!is_writable($log_file)) {
+        global $wp_filesystem;
+        if (!WP_Filesystem()) {
+            error_log("Simple Role Based Pricing: Impossible d'initialiser WP_Filesystem");
+            return;
+        }
+        if (!$wp_filesystem->is_writable($log_file)) {
             error_log("Simple Role Based Pricing: Fichier de log $log_file non inscriptible");
             return;
         }
-
-        $timestamp = date('Y-m-d H:i:s');
+        if (!$wp_filesystem->chmod($log_file, 0644)) {
+            error_log("Simple Role Based Pricing: Impossible de changer les permissions du fichier $log_file");
+            return;
+        }
+        $timestamp = gmdate('Y-m-d H:i:s');
         $log_message = "[$timestamp] $message\n";
-        file_put_contents($log_file, $log_message, FILE_APPEND);
+        $wp_filesystem->put_contents($log_file, $log_message, FILE_APPEND);
     }
 }

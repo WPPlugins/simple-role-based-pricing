@@ -1,18 +1,16 @@
 # Simple Role Based Pricing
-
 **Contributors**: tlloancy
-**Tags**: woocommerce, role based pricing, user roles, discounts  
-**Requires at least**: 5.0  
-**Tested up to**: 6.8  
-**Requires PHP**: 7.4  
-**Stable Tag**: 1.0.9  
-**License**: GPLv2 or later  
-**License URI**: http://www.gnu.org/licenses/gpl-2.0.html  
+**Tags**: woocommerce, role based pricing, user roles, discounts
+**Requires at least**: 5.0
+**Tested up to**: 6.8
+**Requires PHP**: 7.4
+**Stable Tag**: 1.1.0
+**License**: GPLv2 or later
+**License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
 A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 
 ## Description
-
 Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that allows you to set custom prices or discounts for products based on user roles. Configure global pricing rules, restrict discounts to specific product categories, apply bulk actions, or set role-specific prices per product with Quick Edit support. The plugin ensures robust pricing logic with category-based restrictions and detailed debug logging for troubleshooting.
 
 ### Key Features
@@ -60,9 +58,14 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
 - Logs are stored in `/wp-content/uploads/simple-role-based-pricing/simproba-debug.log`.
 - To view logs:
   ```bash
-  tail -n 200 /var/www/html/wordpress/wp-content/uploads/simple-role-based-pricing/simproba-debug.log```
+  tail -n 200 /var/www/html/wordpress/wp-content/uploads/simple-role-based-pricing/simproba-debug.log
+  ```
 
 == Changelog ==
+= 1.1.0 =
+* Fixed: Addressed security issues from QIT tests (data sanitization, SQL queries, nonces).
+* Fixed: Corrected WordPress.org Plugin Check violations (internationalization, WP_Filesystem).
+* Tweak: Ensured changelog.txt compliance.
 
 = 1.0.9 =
 * Added: changelog.txt file for WooCommerce Marketplace submission.
@@ -83,7 +86,7 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
 
 = 1.0.5 =
 * Added: Crash Handling.
-* Fixed: This plugin won't crash anymore if the required packages are not installed but simply warn the user. 
+* Fixed: This plugin won't crash anymore if the required packages are not installed but simply warn the user.
 
 = 1.0.4 =
 * Added: Dynamic Translation.
@@ -95,7 +98,7 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
 * Fixed: Better Category Handling.
 
 = 1.0.1 =
-* Added: New STyle.
+* Added: New Style.
 
 = 1.0.0 =
 * Added: First version.
