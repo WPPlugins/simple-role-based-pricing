@@ -8,17 +8,17 @@ function simproba_product_fields() {
     $role_pricing_settings = Simproba_Role_Pricing_Settings::get_instance();
     $roles = $role_pricing_settings->get_active_roles();
     foreach ($roles as $role) {
-        // translators: %s is the user role (e.g., Customer, Administrator).
         woocommerce_wp_text_input([
             'id' => "simproba_price_$role",
+            // translators: %s is the user role (e.g., Customer, Administrator).
             'label' => sprintf(esc_html__('Price for %s', 'simple-role-based-pricing'), esc_html(ucfirst($role))),
             'desc_tip' => true,
             'description' => esc_html__('Enter a fixed price for this role (leave empty to use discount or default price).', 'simple-role-based-pricing'),
             'value' => esc_attr(get_post_meta(get_the_ID(), "simproba_price_$role", true)),
         ]);
-        // translators: %s is the user role (e.g., Customer, Administrator).
         woocommerce_wp_select([
             'id' => "simproba_discount_type_$role",
+            // translators: %s is the user role (e.g., Customer, Administrator).
             'label' => sprintf(esc_html__('Discount Type for %s', 'simple-role-based-pricing'), esc_html(ucfirst($role))),
             'options' => [
                 '' => esc_html__('None', 'simple-role-based-pricing'),
@@ -27,9 +27,9 @@ function simproba_product_fields() {
             ],
             'value' => esc_attr(get_post_meta(get_the_ID(), "simproba_discount_type_$role", true)),
         ]);
-        // translators: %s is the user role (e.g., Customer, Administrator).
         woocommerce_wp_text_input([
             'id' => "simproba_discount_value_$role",
+            // translators: %s is the user role (e.g., Customer, Administrator).
             'label' => sprintf(esc_html__('Discount Value for %s', 'simple-role-based-pricing'), esc_html(ucfirst($role))),
             'desc_tip' => true,
             'description' => esc_html__('Enter the discount value (percentage or fixed amount).', 'simple-role-based-pricing'),

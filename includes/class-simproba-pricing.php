@@ -22,7 +22,8 @@ class Simproba_Pricing {
         simproba_debug_log('Étape P3: Rôles de l\'utilisateur: ' . print_r($user_roles, true));
         global $wpdb;
         $table_name = $wpdb->prefix . 'simproba_settings';
-        $rules = $wpdb->get_results($wpdb->prepare("SELECT role, enable, discount_type, discount_value, categories FROM %i WHERE post_type = %s AND enable = %s", $table_name, 'product', 'yes'));
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $rules = $wpdb->get_results($wpdb->prepare("SELECT role, enable, discount_type, discount_value, categories FROM {$table_name} WHERE post_type = %s AND enable = %s", 'product', 'yes'));
         simproba_debug_log('Étape P4: Règles récupérées: ' . print_r($rules, true));
         if (empty($rules)) {
             simproba_debug_log('Étape P5: Aucune règle active, prix inchangé: ' . $price);

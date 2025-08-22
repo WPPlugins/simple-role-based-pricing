@@ -1,5 +1,8 @@
 *** Simple Role Based Pricing Changelog ***
 
+2025-08-23 - version 1.1.2
+* Fixed: Table name interpolation is to be ignored.
+
 2025-08-23 - version 1.1.1
 * Fixed: Added missing translators comments in product-fields.php for internationalization.
 * Fixed: Corrected SQL queries in multiple files to properly use $wpdb->prepare() without backticks.

@@ -97,7 +97,8 @@ function simproba_add_settings_page($settings) {
             global $wpdb;
             $table_name = $wpdb->prefix . 'simproba_settings';
             simproba_debug_log('Étape 14: Chargement des données depuis %s.', $table_name);
-            $db_settings = $wpdb->get_results($wpdb->prepare("SELECT role, enable, discount_type, discount_value, categories FROM %i WHERE post_type = %s", $table_name, 'product'));
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $db_settings = $wpdb->get_results("SELECT role, enable, discount_type, discount_value, categories FROM $table_name WHERE post_type = 'product'");
             simproba_debug_log('Étape 15: Résultat brut de la requête SQL: ' . print_r($db_settings, true));
             if ($wpdb->last_error) {
                 simproba_debug_log('Étape 16: Erreur lors du chargement des données: ' . $wpdb->last_error);
@@ -212,7 +213,7 @@ function simproba_add_settings_page($settings) {
                     $discount_type = isset($_POST["simproba_discount_type_${role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_discount_type_${role}"])) : 'percentage';
                     $discount_value = isset($_POST["simproba_discount_value_${role}"]) ? floatval($_POST["simproba_discount_value_${role}"]) : 0;
                     $apply_to = isset($_POST["simproba_apply_to_${role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_apply_to_${role}"])) : 'all';
-                    $categories_raw = isset($_POST["simproba_categories_${role}"]) ? wp_unslash($_POST["simproba_categories_${role}"]) : '';
+                    $categories_raw = isset($_POST["simproba_categories_${role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_categories_${role}"])) : '';
                     $categories = !empty($categories_raw) ? json_decode(sanitize_text_field($categories_raw), true) : [];
                     simproba_debug_log('Étape 41: Rôle ' . $role . ' - Champs reçus: enable=' . $enable . ', type=' . $discount_type . ', valeur=' . $discount_value . ', apply_to=' . $apply_to . ', categories=' . json_encode($categories));
                     if (!is_array($categories)) {
