@@ -49,12 +49,12 @@ function simproba_save_product_fields($post_id) {
             $price = ''; // Ignore negative prices
         }
         update_post_meta($post_id, "simproba_price_$role", $price);
-        $discount_type = isset($_POST["simproba_discount_type_$role"]) ? sanitize_text_field($_POST["simproba_discount_type_$role"]) : '';
+        $discount_type = isset($_POST["simproba_discount_type_$role"]) ? sanitize_text_field(wp_unslash($_POST["simproba_discount_type_$role"])) : '';
         if (!in_array($discount_type, ['', 'percentage', 'fixed'], true)) {
             $discount_type = '';
         }
         update_post_meta($post_id, "simproba_discount_type_$role", $discount_type);
-        $discount_value = isset($_POST["simproba_discount_value_$role"]) ? floatval($_POST["simproba_discount_value_$role"]) : '';
+        $discount_value = isset($_POST["simproba_discount_value_$role"]) ? floatval($_POST["simproba_discount_value_${role}"]) : '';
         if ($discount_value !== '' && $discount_value < 0) {
             $discount_value = ''; // Ignore negative values
         }

@@ -17,7 +17,7 @@ function simproba_custom_price_html($price_html, $product) {
     simproba_debug_log('Rôles utilisateur pour le produit ' . $product->get_id() . ': ' . print_r($user_roles, true));
     global $wpdb;
     $table_name = $wpdb->prefix . 'simproba_settings';
-    $rules = $wpdb->get_results($wpdb->prepare("SELECT role, enable, discount_type, discount_value, categories FROM `$table_name` WHERE post_type = %s AND enable = %s", 'product', 'yes'));
+    $rules = $wpdb->get_results($wpdb->prepare("SELECT role, enable, discount_type, discount_value, categories FROM %i WHERE post_type = %s AND enable = %s", $table_name, 'product', 'yes'));
     if (empty($rules)) {
         simproba_debug_log('Aucune règle active, prix HTML inchangé pour le produit ' . $product->get_id());
         return $price_html;

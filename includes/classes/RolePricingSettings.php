@@ -15,8 +15,8 @@ class Simproba_Role_Pricing_Settings {
 
     private function __construct() {
         global $wpdb;
-        $table_name = $wpdb->prefix . 'simproba_settings';
-        $results = $wpdb->get_results($wpdb->prepare("SELECT * FROM `$table_name`"), ARRAY_A);
+        $table_name = $wpdb->prefix . "simproba_settings";
+        $results = $wpdb->get_results($wpdb->prepare("SELECT * FROM %i", $table_name), ARRAY_A);
         $this->settings = [];
         foreach ($results as $row) {
             $this->settings[$row['role']] = [

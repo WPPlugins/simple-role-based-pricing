@@ -1,9 +1,17 @@
 *** Simple Role Based Pricing Changelog ***
 
+2025-08-23 - version 1.1.1
+* Fixed: Added missing translators comments in product-fields.php for internationalization.
+* Fixed: Corrected SQL queries in multiple files to properly use $wpdb->prepare() without backticks.
+* Fixed: Enhanced sanitization for $_POST categories input in admin-settings.php.
+* Fixed: Replaced all %s strings that define tables names in prepared request
+by identifier %i.
+
 2025-08-22 - version 1.1.0
 * Fixed: Addressed security issues from QIT tests (data sanitization, SQL queries, nonces).
 * Fixed: Corrected WordPress.org Plugin Check violations (internationalization, WP_Filesystem).
-* Tweak: Ensured changelog.txt compliance.
+* Fixed: Corrected SQL syntax errors in database queries.
+* Fixed: Improved log file permission handling.
 
 2025-08-21 - version 1.0.9
 * Added: changelog.txt file for WooCommerce Marketplace submission.

@@ -11,7 +11,7 @@ function simproba_add_settings_page($settings) {
     global $wpdb;
     $table_name = $wpdb->prefix . 'simproba_settings';
     $charset_collate = $wpdb->get_charset_collate();
-    $sql = "CREATE TABLE `$table_name` (
+    $sql = "CREATE TABLE %s (
         id INT(11) UNSIGNED AUTO_INCREMENT,
         role VARCHAR(50) NOT NULL,
         enable VARCHAR(3) DEFAULT 'no',
@@ -22,19 +22,19 @@ function simproba_add_settings_page($settings) {
         PRIMARY KEY (id),
         UNIQUE KEY unique_role_post_type (role, post_type)
     ) $charset_collate;";
-    simproba_debug_log('Étape 2: Vérification de l\'existence de la table `$table_name`.');
+    simproba_debug_log('Étape 2: Vérification de l\'existence de la table %s.', $table_name);
     if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) != $table_name) {
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-        simproba_debug_log('Étape 3: Table `$table_name` absente, tentative de création.');
-        dbDelta($sql);
+        simproba_debug_log('Étape 3: Table %s absente, tentative de création.', $table_name);
+        dbDelta(sprintf($sql, $table_name));
         if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) == $table_name) {
-            simproba_debug_log('Étape 4: Table `$table_name` créée avec succès.');
+            simproba_debug_log('Étape 4: Table %s créée avec succès.', $table_name);
         } else {
-            simproba_debug_log('Étape 5: Erreur - Échec de la création de la table `$table_name`. Erreur: ' . $wpdb->last_error);
+            simproba_debug_log('Étape 5: Erreur - Échec de la création de la table %s. Erreur: ' . $wpdb->last_error, $table_name);
             return;
         }
     } else {
-        simproba_debug_log('Étape 6: Table `$table_name` déjà présente.');
+        simproba_debug_log('Étape 6: Table %s déjà présente.', $table_name);
     }
     class Simproba_Settings_Role_Pricing extends WC_Settings_Page {
         public function __construct() {
@@ -96,8 +96,8 @@ function simproba_add_settings_page($settings) {
             simproba_debug_log('Étape 13: Début de output() pour Role Based Pricing.');
             global $wpdb;
             $table_name = $wpdb->prefix . 'simproba_settings';
-            simproba_debug_log('Étape 14: Chargement des données depuis `$table_name`.');
-            $db_settings = $wpdb->get_results($wpdb->prepare("SELECT role, enable, discount_type, discount_value, categories FROM `$table_name` WHERE post_type = %s", 'product'));
+            simproba_debug_log('Étape 14: Chargement des données depuis %s.', $table_name);
+            $db_settings = $wpdb->get_results($wpdb->prepare("SELECT role, enable, discount_type, discount_value, categories FROM %i WHERE post_type = %s", $table_name, 'product'));
             simproba_debug_log('Étape 15: Résultat brut de la requête SQL: ' . print_r($db_settings, true));
             if ($wpdb->last_error) {
                 simproba_debug_log('Étape 16: Erreur lors du chargement des données: ' . $wpdb->last_error);
@@ -206,16 +206,17 @@ function simproba_add_settings_page($settings) {
             simproba_debug_log('Étape 38: Suppression des anciennes données réussie.');
             foreach ($roles as $role => $name) {
                 simproba_debug_log('Étape 39: Traitement du rôle: ' . $role);
-                $enable = isset($_POST["simproba_enable_${role}"]) ? sanitize_text_field($_POST["simproba_enable_${role}"]) : 'no';
+                $enable = isset($_POST["simproba_enable_${role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_enable_${role}"])) : 'no';
                 simproba_debug_log('Étape 40: Rôle ' . $role . ' - Enable: ' . $enable);
                 if ($enable === 'yes') {
-                    $discount_type = isset($_POST["simproba_discount_type_${role}"]) ? sanitize_text_field($_POST["simproba_discount_type_${role}"]) : 'percentage';
+                    $discount_type = isset($_POST["simproba_discount_type_${role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_discount_type_${role}"])) : 'percentage';
                     $discount_value = isset($_POST["simproba_discount_value_${role}"]) ? floatval($_POST["simproba_discount_value_${role}"]) : 0;
-                    $apply_to = isset($_POST["simproba_apply_to_${role}"]) ? sanitize_text_field($_POST["simproba_apply_to_${role}"]) : 'all';
-                    $categories = isset($_POST["simproba_categories_${role}"]) ? json_decode(sanitize_text_field(wp_unslash($_POST["simproba_categories_${role}"])), true) : [];
+                    $apply_to = isset($_POST["simproba_apply_to_${role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_apply_to_${role}"])) : 'all';
+                    $categories_raw = isset($_POST["simproba_categories_${role}"]) ? wp_unslash($_POST["simproba_categories_${role}"]) : '';
+                    $categories = !empty($categories_raw) ? json_decode(sanitize_text_field($categories_raw), true) : [];
                     simproba_debug_log('Étape 41: Rôle ' . $role . ' - Champs reçus: enable=' . $enable . ', type=' . $discount_type . ', valeur=' . $discount_value . ', apply_to=' . $apply_to . ', categories=' . json_encode($categories));
                     if (!is_array($categories)) {
-                        simproba_debug_log('Étape 42: Erreur - Categories invalides pour le rôle ' . $role . '. Valeur reçue: ' . ($_POST["simproba_categories_${role}"] ?? 'aucune'));
+                        simproba_debug_log('Étape 42: Erreur - Categories invalides pour le rôle ' . $role . '. Valeur reçue: ' . ($categories_raw ?? 'aucune'));
                         $categories = [];
                     }
                     $categories = array_map('intval', $categories);

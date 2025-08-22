@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 6.8
 **Requires PHP**: 7.4
-**Stable Tag**: 1.1.0
+**Stable Tag**: 1.1.1
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,10 +62,17 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+= 1.1.1 =
+* Fixed: Added missing translators comments in product-fields.php for internationalization.
+* Fixed: Corrected SQL queries in multiple files to properly use $wpdb->prepare() without backticks.
+* Fixed: Enhanced sanitization for $_POST categories input in admin-settings.php.
+* Fixed: Replaced all %s strings that define tables names in prepared requests by identifier %i.
+
 = 1.1.0 =
 * Fixed: Addressed security issues from QIT tests (data sanitization, SQL queries, nonces).
 * Fixed: Corrected WordPress.org Plugin Check violations (internationalization, WP_Filesystem).
-* Tweak: Ensured changelog.txt compliance.
+* Fixed: Corrected SQL syntax errors in database queries.
+* Fixed: Improved log file permission handling.
 
 = 1.0.9 =
 * Added: changelog.txt file for WooCommerce Marketplace submission.

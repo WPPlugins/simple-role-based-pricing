@@ -2,7 +2,7 @@
 /*
 Plugin Name: Simple Role Based Pricing
 Description: A lightweight plugin to set role-based pricing for WooCommerce products.
-Version: 1.1.0
+Version: 1.1.1
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 7.4
@@ -15,7 +15,6 @@ Domain Path: /languages
 defined('ABSPATH') or die('No script kiddies please!');
 
 if (!extension_loaded('mbstring')) {
-    //simproba_debug_log('Erreur : l\'extension PHP mbstring est requise mais non activée.');
     add_action('admin_notices', function() {
         echo '<div class="error"><p><strong>Simple Role Based Pricing :</strong> L\'extension PHP mbstring est requise pour fonctionner correctement. Veuillez l\'activer sur votre serveur.</p></div>';
     });
@@ -49,7 +48,7 @@ function simproba_activate() {
     global $wpdb;
     $table_name = $wpdb->prefix . 'simproba_settings';
     $charset_collate = $wpdb->get_charset_collate();
-    $sql = "CREATE TABLE $table_name (
+    $sql = "CREATE TABLE %s (
         id INT(11) UNSIGNED AUTO_INCREMENT,
         role VARCHAR(50) NOT NULL,
         post_type VARCHAR(20) NOT NULL DEFAULT 'product',
@@ -60,7 +59,7 @@ function simproba_activate() {
         UNIQUE KEY unique_role_post_type (role, post_type)
     ) $charset_collate;";
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-    dbDelta($sql);
+    dbDelta(sprintf($sql, $table_name));
     add_option('simproba_version', '1.0.0');
     simproba_debug_log('Plugin activé, table créée.');
 }
