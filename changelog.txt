@@ -1,5 +1,8 @@
 *** Simple Role Based Pricing Changelog ***
 
+2025-08-26 - version 1.1.3
+* Fixed: Css overstep beyond role-pricing tab + overthrow main woocommerce aspect with first rule
+
 2025-08-23 - version 1.1.2
 * Fixed: Table name interpolation is to be ignored.
 
