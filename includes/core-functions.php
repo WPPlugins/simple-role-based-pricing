@@ -4,7 +4,7 @@ defined('ABSPATH') or die('No direct access!');
 
 require_once ABSPATH . 'wp-admin/includes/file.php';
 
-$GLOBALS["simproba_is_debug_active"] = true;
+$GLOBALS["simproba_is_debug_active"] = false;
 
 function simproba_debug_log($message, $active = true) {
     if ($active && $GLOBALS["simproba_is_debug_active"]) {
