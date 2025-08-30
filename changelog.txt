@@ -1,5 +1,8 @@
 *** Simple Role Based Pricing Changelog ***
 
+2025-08-31 - version 1.1.6
+* Added / Fixed: Discount wasn't applied at checkout. At all. So coupon method was applied for clearness.
+
 2025-08-29 - version 1.1.4
 * Added: Pro version indicator for "Specific Categories" option in the Apply To selector with a modern inline notification.
 
