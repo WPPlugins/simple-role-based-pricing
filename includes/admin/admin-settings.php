@@ -205,10 +205,10 @@
                  $enable = isset($_POST["simproba_enable_${role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_enable_${role}"])) : 'no';
                  simproba_debug_log('Étape 40: Rôle ' . $role . ' - Enable: ' . $enable);
                  if ($enable === 'yes') {
-                     $discount_type = isset($_POST["simproba_discount_type_${role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_discount_type_${role}"])) : 'percentage';
-                     $discount_value = isset($_POST["simproba_discount_value_${role}"]) ? floatval($_POST["simproba_discount_value_${role}"]) : 0;
-                     $apply_to = isset($_POST["simproba_apply_to_${role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_apply_to_${role}"])) : 'all';
-                     $categories_raw = isset($_POST["simproba_categories_${role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_categories_${role}"])) : '';
+                     $discount_type = isset($_POST["simproba_discount_type_{$role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_discount_type_{$role}"])) : 'percentage';
+                     $discount_value = isset($_POST["simproba_discount_value_{$role}"]) ? floatval($_POST["simproba_discount_value_{$role}"]) : 0;
+                     $apply_to = isset($_POST["simproba_apply_to_{$role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_apply_to_{$role}"])) : 'all';
+                     $categories_raw = isset($_POST["simproba_categories_{$role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_categories_{$role}"])) : '';
                      $categories = !empty($categories_raw) ? json_decode(sanitize_text_field($categories_raw), true) : [];
                      simproba_debug_log('Étape 41: Rôle ' . $role . ' - Champs reçus: enable=' . $enable . ', type=' . $discount_type . ', valeur=' . $discount_value . ', apply_to=' . $apply_to . ', categories=' . json_encode($categories));
                      if (!is_array($categories)) {

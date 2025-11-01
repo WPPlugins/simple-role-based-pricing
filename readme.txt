@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 6.8
 **Requires PHP**: 7.4
-**Stable Tag**: 1.1.6
+**Stable Tag**: 1.1.7
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 1.1.7 =
+* Changed: Long time deprecated ${var} by {$var} , stopping all related php 8+ warnings by the way
 
 = 1.1.6 =
 * Added / Fixed: Discount wasn't applied at checkout. At all. So coupon method was applied for clearness.

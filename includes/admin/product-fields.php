@@ -54,7 +54,7 @@ function simproba_save_product_fields($post_id) {
             $discount_type = '';
         }
         update_post_meta($post_id, "simproba_discount_type_$role", $discount_type);
-        $discount_value = isset($_POST["simproba_discount_value_$role"]) ? floatval($_POST["simproba_discount_value_${role}"]) : '';
+        $discount_value = isset($_POST["simproba_discount_value_$role"]) ? floatval($_POST["simproba_discount_value_{$role}"]) : '';
         if ($discount_value !== '' && $discount_value < 0) {
             $discount_value = ''; // Ignore negative values
         }

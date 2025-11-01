@@ -1,5 +1,8 @@
 *** Simple Role Based Pricing Changelog ***
 
+2025-11-01 - version 1.1.7
+* Changed: Long time deprecated ${var} by {$var} , stopping all related php 8+ warnings by the way
+
 2025-08-31 - version 1.1.6
 * Added / Fixed: Discount wasn't applied at checkout. At all. So coupon method was applied for clearness.
 
