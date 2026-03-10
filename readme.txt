@@ -2,9 +2,9 @@
 **Contributors**: tlloancy
 **Tags**: woocommerce, role based pricing, user roles, discounts
 **Requires at least**: 5.0
-**Tested up to**: 6.8
+**Tested up to**: 6.9
 **Requires PHP**: 7.4
-**Stable Tag**: 1.1.7
+**Stable Tag**: 1.1.8
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,15 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 1.1.8 =
+* Improvement: Switched to modern WooCommerce pricing flow using native get_price filters for item prices, subtotals, and totals (no artificial coupon needed on WC >= 3.2).
+* Fix: Correct category handling for variable products (now uses $product->get_category_ids() instead of wp_get_post_terms on variation ID).
+* Added: Automatic cart recalculation on user login to apply role-based prices if user logs in after adding items to cart.
+* Added: Explicit set_price() calls on woocommerce_before_calculate_totals hook for maximum reliability.
+* Changed: Coupon 'simproba_role_discount' is no longer created or applied on WooCommerce >= 3.2 → cleaner checkout display (no mystery discount line).
+* Tweak: Refactored pricing logic into a reusable method to reduce duplication and improve maintainability.
+* Note: Fully backward compatible – coupon logic remains active only for very old WooCommerce versions (< 3.2).
 
 = 1.1.7 =
 * Changed: Long time deprecated ${var} by {$var} , stopping all related php 8+ warnings by the way

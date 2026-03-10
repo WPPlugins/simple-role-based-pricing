@@ -2,11 +2,11 @@
 
 /*
 Plugin Name: Simple Role Based Pricing
-Version: 1.1.7
+Version: 1.1.8
 Description: A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 Author: tlloancy
 Requires at least: 5.0
-Tested up to: 6.8
+Tested up to: 6.9
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html

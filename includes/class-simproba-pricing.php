@@ -1,18 +1,135 @@
 <?php
-
 class Simproba_Pricing {
     private $coupon_code = 'simproba_role_discount';
 
     public function __construct() {
         simproba_debug_log('Simproba_Pricing class initialized');
+
         add_filter('woocommerce_product_get_price', array($this, 'modify_product_price'), 100, 2);
         add_filter('woocommerce_product_get_sale_price', array($this, 'modify_product_price'), 100, 2);
         add_filter('woocommerce_product_variation_get_price', array($this, 'modify_product_price'), 100, 2);
         add_filter('woocommerce_product_variation_get_sale_price', array($this, 'modify_product_price'), 100, 2);
-        add_action('woocommerce_cart_loaded_from_session', array($this, 'apply_role_coupon'), 100);
-        add_action('woocommerce_cart_contents', array($this, 'force_cart_recalculation'), 100);
-        add_action('woocommerce_checkout_update_order_meta', array($this, 'save_coupon_to_order'), 100, 2);
-        add_action('init', array($this, 'create_role_coupon'), 10);
+
+        add_action('wp_login', array($this, 'recalc_on_login'), 10, 2);
+
+        if (!class_exists('WooCommerce')) {
+            simproba_debug_log('WooCommerce non détecté - hooks WC ignorés');
+            return;
+        }
+
+        $use_coupon_fallback = defined('WC_VERSION') && version_compare(WC_VERSION, '3.2.0', '<');
+
+        if ($use_coupon_fallback) {
+            add_action('woocommerce_cart_loaded_from_session', array($this, 'apply_role_coupon'), 100);
+            add_action('woocommerce_cart_contents', array($this, 'force_cart_recalculation'), 100);
+            add_action('woocommerce_checkout_update_order_meta', array($this, 'save_coupon_to_order'), 100, 2);
+            add_action('init', array($this, 'create_role_coupon'), 10);
+            simproba_debug_log('Mode coupon activé (WC < 3.2)');
+        } else {
+            add_action('woocommerce_before_calculate_totals', array($this, 'adjust_cart_item_prices'), 99);
+            simproba_debug_log('Mode moderne sans coupon (WC ≥ 3.2)');
+        }
+    }
+
+    public function recalc_on_login($user_login, $user) {
+        if (function_exists('WC') && WC()->cart) {
+            WC()->cart->calculate_totals();
+            simproba_debug_log('Panier recalculé après connexion utilisateur: ' . $user_login);
+        }
+    }
+
+    public function adjust_cart_item_prices($cart) {
+        if (is_admin() && !defined('DOING_AJAX')) {
+            return;
+        }
+        if (!is_user_logged_in()) {
+            return;
+        }
+
+        foreach ($cart->get_cart() as $cart_item) {
+            $product = $cart_item['data'];
+            $new_price = $this->get_modified_price($product);
+
+            if ($new_price !== (float) $product->get_price('edit')) {
+                $product->set_price($new_price);
+                simproba_debug_log('Prix forcé dans panier pour produit ' . $product->get_id() . ' : ' . $new_price);
+            }
+        }
+    }
+
+    private function get_modified_price($product) {
+        $base_price = (float) $product->get_regular_price();
+        if (!$base_price) {
+            return $base_price;
+        }
+
+        if (!is_user_logged_in()) {
+            return $base_price;
+        }
+
+        $user = wp_get_current_user();
+        $user_roles = $user->roles;
+
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'simproba_settings';
+        $rules = $wpdb->get_results($wpdb->prepare(
+            "SELECT role, enable, discount_type, discount_value, categories
+             FROM $table_name
+             WHERE post_type = %s AND enable = %s",
+            'product', 'yes'
+        ));
+
+        if (empty($rules)) {
+            return $base_price;
+        }
+
+        $product_categories = $product->get_category_ids();
+        $product_categories = array_map('intval', $product_categories);
+
+        foreach ($user_roles as $role) {
+            foreach ($rules as $rule) {
+                if ($rule->role !== $role) {
+                    continue;
+                }
+
+                $rule_categories = $rule->categories ? json_decode($rule->categories, true) : [];
+                $rule_categories = array_map('intval', (array)$rule_categories);
+
+                $has_matching_category = empty($rule_categories) || array_intersect($product_categories, $rule_categories);
+
+                if (!$has_matching_category) {
+                    continue;
+                }
+
+                $discount_value = (float) $rule->discount_value;
+
+                switch ($rule->discount_type) {
+                    case 'percentage':
+                        return $base_price * (1 - $discount_value / 100);
+                    case 'fixed':
+                        return max(0, $base_price - $discount_value);
+                    case 'fixed_price':
+                        return $discount_value;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        return $base_price;
+    }
+
+    public function modify_product_price($price, $product) {
+        simproba_debug_log('modify_product_price - Produit ID: ' . $product->get_id() . ' | Prix initial: ' . $price);
+
+        $new_price = $this->get_modified_price($product);
+
+        if ($new_price !== (float) $price) {
+            simproba_debug_log('Prix modifié pour produit ' . $product->get_id() . ' → ' . $new_price);
+            return $new_price;
+        }
+
+        return $price;
     }
 
     public function create_role_coupon() {
@@ -155,89 +272,6 @@ class Simproba_Pricing {
         } else {
             simproba_debug_log('O3: Aucun coupon %s appliqué à la commande ID %d', $this->coupon_code, $order_id);
         }
-    }
-
-    public function modify_product_price($price, $product) {
-        simproba_debug_log('P1: modify_product_price pour produit ID: %d, Titre: %s, Prix initial: %f', $product->get_id(), $product->get_title(), $price);
-        $base_price = floatval($product->get_regular_price());
-        if (!$base_price) {
-            simproba_debug_log('P2: Prix de base non défini pour produit ID: %d, prix inchangé: %f', $product->get_id(), $price);
-            return $price;
-        }
-        if (!is_user_logged_in()) {
-            simproba_debug_log('P3: Utilisateur non connecté, prix inchangé: %f', $price);
-            return $price;
-        }
-        $user = wp_get_current_user();
-        $user_roles = $user->roles;
-        simproba_debug_log('P4: Rôles utilisateur: %s', print_r($user_roles, true));
-        global $wpdb;
-        $table_name = $wpdb->prefix . 'simproba_settings';
-        $rules = $wpdb->get_results($wpdb->prepare("SELECT role, enable, discount_type, discount_value, categories FROM $table_name WHERE post_type = %s AND enable = %s", 'product', 'yes'));
-        simproba_debug_log('P5: Règles récupérées: %s', print_r($rules, true));
-        if (empty($rules)) {
-            simproba_debug_log('P6: Aucune règle active, prix inchangé: %f', $price);
-            return $price;
-        }
-        $product_categories = wp_get_post_terms($product->get_id(), 'product_cat', ['fields' => 'ids']);
-        if (is_wp_error($product_categories)) {
-            simproba_debug_log('P7: Erreur dans wp_get_post_terms: %s', $product_categories->get_error_message());
-            return $price;
-        }
-        $product_categories = array_map('intval', $product_categories);
-        simproba_debug_log('P8: Catégories du produit ID %d: %s', $product->get_id(), print_r($product_categories, true));
-        foreach ($user_roles as $role) {
-            foreach ($rules as $rule) {
-                if ($rule->role !== $role) {
-                    simproba_debug_log('P9: Rôle %s ne correspond pas à la règle pour %s', $role, $rule->role);
-                    continue;
-                }
-                $rule_categories = $rule->categories ? json_decode($rule->categories, true) : [];
-                simproba_debug_log('P10: Catégories de la règle pour rôle %s: %s', $role, print_r($rule_categories, true));
-                if (!is_array($rule_categories)) {
-                    simproba_debug_log('P11: Erreur - rule_categories n\'est pas un tableau, règle ignorée pour le rôle %s', $role);
-                    continue;
-                }
-                $rule_categories = array_map('intval', $rule_categories);
-                if (!empty($rule_categories)) {
-                    $has_matching_category = false;
-                    foreach ($product_categories as $cat_id) {
-                        if (in_array($cat_id, $rule_categories, true)) {
-                            $has_matching_category = true;
-                            simproba_debug_log('P12: Catégorie correspondante trouvée: %d', $cat_id);
-                            break;
-                        }
-                    }
-                    if (!$has_matching_category) {
-                        simproba_debug_log('P13: Aucune catégorie correspondante, règle ignorée pour le rôle %s', $role);
-                        continue;
-                    }
-                } else {
-                    simproba_debug_log('P14: Aucune catégorie spécifiée, remise appliquée à tous les produits pour le rôle %s', $role);
-                }
-                $discount_value = floatval($rule->discount_value);
-                simproba_debug_log('P15: Application de la remise pour le rôle %s: type=%s, valeur=%f', $role, $rule->discount_type, $discount_value);
-                switch ($rule->discount_type) {
-                    case 'percentage':
-                        $new_price = $base_price * (1 - $discount_value / 100);
-                        simproba_debug_log('P16: Remise en pourcentage appliquée, nouveau prix=%f', $new_price);
-                        return $new_price;
-                    case 'fixed':
-                        $new_price = max(0, $base_price - $discount_value);
-                        simproba_debug_log('P17: Remise fixe appliquée, nouveau prix=%f', $new_price);
-                        return $new_price;
-                    case 'fixed_price':
-                        $new_price = $discount_value;
-                        simproba_debug_log('P18: Prix fixe appliqué, nouveau prix=%f', $new_price);
-                        return $new_price;
-                    default:
-                        simproba_debug_log('P19: Type de remise inconnu: %s', $rule->discount_type);
-                        break;
-                }
-            }
-        }
-        simproba_debug_log('P20: Aucune règle applicable, prix inchangé: %f', $price);
-        return $price;
     }
 }
 
