@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 6.9
 **Requires PHP**: 7.4
-**Stable Tag**: 1.1.8
+**Stable Tag**: 1.1.9
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 1.1.9 = 
+* Made Specific Categories fully free and usable without Pro restrictions.
 
 = 1.1.8 =
 * Improvement: Switched to modern WooCommerce pricing flow using native get_price filters for item prices, subtotals, and totals (no artificial coupon needed on WC >= 3.2).

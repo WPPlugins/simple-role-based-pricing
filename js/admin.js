@@ -164,20 +164,6 @@ console.log('Simple Role Based Pricing: admin.js chargé');
          if (categorySelectorContainer) {
              categorySelectorContainer.style.display = this.value === 'categories' ? 'flex' : 'none';
          }
-         if (this.value === 'categories' && !window.SimpleRoleBasedPricingPro) {
-             const notice = document.createElement('div');
-             notice.id = 'simproba-pro-notice';
-             notice.style.background = '#0073aa';
-             notice.style.color = '#fff';
-             notice.style.padding = '10px';
-             notice.style.marginBottom = '10px';
-             notice.style.borderRadius = '4px';
-             notice.innerHTML = 'Category-based discounts require the Pro version. <a href="https://deter-mi.net/pro" style="color: #fff; text-decoration: underline;" target="_blank">Upgrade now</a>.';
-             applyToSelector.parentNode.insertBefore(notice, applyToSelector);
-             setTimeout(() => notice.remove(), 5000);
-             this.value = 'all';
-             categorySelectorContainer.style.display = 'none';
-         }
          updateSettings(role);
      });
      roleSelector.addEventListener('change', function() {

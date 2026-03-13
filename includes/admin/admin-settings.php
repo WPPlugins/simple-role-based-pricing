@@ -75,9 +75,9 @@
                      'type' => 'select',
                      'options' => [
                          'all' => __('All Products', 'simple-role-based-pricing'),
-                         'categories' => __('Specific Categories (Pro version)', 'simple-role-based-pricing'),
+                         'categories' => __('Specific Categories', 'simple-role-based-pricing'),
                      ],
-                     'desc' => esc_html__('Choose whether to apply pricing to all products or specific categories (Pro version required for categories).', 'simple-role-based-pricing'),
+                     'desc' => esc_html__('Choose whether to apply pricing to all products or specific categories.', 'simple-role-based-pricing'),
                      'css' => 'min-width: 200px;',
                  ),
                  array(
