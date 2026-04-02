@@ -10,7 +10,7 @@ jQuery(document).ready(function($) {
             nonce: simproba_nonce
         },
         success: function(response) {
-            console.log(response);
+ //           console.log(response);
         }
     });
     */

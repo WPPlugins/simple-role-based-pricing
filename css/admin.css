@@ -1,241 +1,146 @@
-/* Styles pour l'onglet Role Based Pricing uniquement */
-/*div.woocommerce.wrap {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif !important;
-    background: #fff !important;
-    padding: 20px !important;
-    margin: 20px 20px 20px 0 !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-    border-radius: 8px !important;
-    max-width: 900px !important;
-    box-sizing: border-box !important;
-}*/
-div.woocommerce.wrap h2 {
-    color: #1d2327 !important;
-    font-size: 1.5em !important;
-    margin-bottom: 20px !important;
-    border-bottom: 1px solid #e5e5e5 !important;
-    padding-bottom: 10px !important;
+/* ================================================
+   UI ROLE BASED PRICING - MODERN & CLEAN
+   ================================================ */
+
+/* Les sélecteurs (Correction des flèches) */
+#simproba_role_fields_container select,
+#simproba_apply_to {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%23666%22%20d%3D%22M10.293%203.293L6%207.586%201.707%203.293A1%201%200%2000.293%204.707l5%205a1%201%200%20001.414%200l5-5a1%201%200%2010-1.414-1.414z%22%2F%3E%3C%2Fsvg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 12px !important;
+    padding-right: 35px !important;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    height: 35px;
+    background-color: #fff;
 }
-div.woocommerce.wrap .form-table {
-    margin-bottom: 20px !important;
-    border-collapse: separate !important;
-    border-spacing: 0 !important;
-    width: 100% !important;
+
+/* L'input Number (Plus moderne) */
+#simproba_role_fields_container input[type="number"] {
+    height: 35px;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    padding: 0 10px;
+    font-size: 14px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.07);
+    transition: border-color 0.1s ease-in-out;
 }
-div.woocommerce.wrap .form-table th.titledesc {
-    font-weight: 600 !important;
-    color: #333 !important;
-    padding: 15px 10px !important;
-    width: 200px !important;
-    background: #f8f9fa !important;
-    border-bottom: 1px solid #e5e5e5 !important;
+
+#simproba_role_fields_container input[type="number"]:focus {
+    border-color: #2271b1;
+    outline: 2px solid transparent;
+    box-shadow: 0 0 0 1px #2271b1;
 }
-div.woocommerce.wrap .form-table td.forminp {
-    padding: 15px 10px !important;
-    border-bottom: 1px solid #e5e5e5 !important;
+
+/* Toggle Switch (Version Moderne iOS-style) */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 24px;
+    vertical-align: middle;
+    margin-left: 10px;
 }
-div.woocommerce.wrap select {
-    width: 200px !important;
-    padding: 8px !important;
-    border: 1px solid #ddd !important;
-    border-radius: 4px !important;
-    background: #fff !important;
-    transition: border-color 0.2s ease !important;
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
 }
-div.woocommerce.wrap select:focus {
-    border-color: #007cba !important;
-    outline: none !important;
-    box-shadow: 0 0 0 1px #007cba !important;
+
+.toggle-switch .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #dcdcde;
+    transition: .3s;
+    border-radius: 34px;
 }
-div.woocommerce.wrap .woocommerce-save-button {
-    background: #007cba !important;
-    color: #fff !important;
-    padding: 10px 20px !important;
-    border-radius: 4px !important;
-    border: none !important;
-    font-size: 14px !important;
-    cursor: pointer !important;
-    transition: background 0.2s ease !important;
+
+.toggle-switch .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
-div.woocommerce.wrap .woocommerce-save-button:hover {
-    background: #005a87 !important;
+
+.toggle-switch input:checked + .slider {
+    background-color: #00a0d2; /* Bleu WordPress */
 }
-/* Commenter ou supprimer la règle forçant display: flex */
-/*
-div.woocommerce.wrap #simproba_category_selector_container {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 20px !important;
-    justify-content: space-between !important;
-    align-items: flex-start !important;
-    margin-top: 20px !important;
-    width: 100% !important;
+
+.toggle-switch input:checked + .slider:before {
+    transform: translateX(22px);
 }
-*/
-div.woocommerce.wrap .field-list {
-    flex: 1 !important;
-    min-width: 250px !important;
-    max-width: 400px !important;
-    border: 1px solid #ddd !important;
-    padding: 10px !important;
-    height: 200px !important;
-    overflow-y: auto !important;
-    box-sizing: border-box !important;
-    background: #fff !important;
-    border-radius: 4px !important;
+
+/* Alignement des lignes dans le container */
+.simproba-role-field {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
 }
-div.woocommerce.wrap .field-list h3 {
-    margin: 0 0 10px !important;
-    font-size: 1.1em !important;
-    color: #333 !important;
+
+.simproba-role-field label {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
 }
-div.woocommerce.wrap .field-list ul {
-    list-style-type: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
+
+.simproba-role-field .title {
+    width: 220px;
+    font-weight: 600;
+    color: #1d2327;
 }
-div.woocommerce.wrap .field-list li {
-    border: 1px solid #ddd !important;
-    margin: -1px 0 0 !important;
-    padding: 12px !important;
-    font-size: 14px !important;
-    cursor: pointer !important;
-    background-color: #f6f6f6 !important;
-    transition: background-color 0.2s ease !important;
+
+/* Styles pour le sélecteur de catégories (Double liste) */
+#simproba_category_selector_container {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 30px;
 }
-div.woocommerce.wrap .field-list li:hover {
-    background-color: #e0e0e0 !important;
+
+.field-list {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    width: 300px;
+    height: 250px;
+    overflow-y: auto;
 }
-div.woocommerce.wrap .field-list li.selected {
-    background-color: #b3d4fc !important;
+
+.field-list h3 {
+    margin: 0;
+    padding: 10px;
+    background: #f6f7f7;
+    border-bottom: 1px solid #c3c4c7;
+    font-size: 13px;
 }
-div.woocommerce.wrap .arrows {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    gap: 10px !important;
-    align-items: center !important;
-    min-width: 60px !important;
+
+.field-list ul { margin: 0; padding: 0; }
+
+.field-list li {
+    padding: 8px 12px;
+    margin: 0;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
 }
-div.woocommerce.wrap .arrow-btn {
-    padding: 10px 15px !important;
-    font-size: 20px !important;
-    cursor: pointer !important;
-    background-color: #007cba !important;
-    color: #fff !important;
-    border: none !important;
-    border-radius: 5px !important;
-    transition: background-color 0.3s ease !important;
-    width: 40px !important;
-    text-align: center !important;
-}
-div.woocommerce.wrap .arrow-btn:hover {
-    background-color: #005a87 !important;
-}
-div.woocommerce.wrap #simproba_role_fields_container {
-    margin-top: 20px !important;
-    padding: 15px !important;
-    background: #f8f9fa !important;
-    border: 1px solid #e5e5e5 !important;
-    border-radius: 4px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-}
-div.woocommerce.wrap .simproba-role-fields {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 15px !important;
-}
-div.woocommerce.wrap .simproba-role-field {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-}
-div.woocommerce.wrap .simproba-role-field .title {
-    min-width: 150px !important;
-    font-weight: 600 !important;
-    color: #333 !important;
-}
-div.woocommerce.wrap .simproba-role-field input[type="checkbox"] {
-    margin-right: 10px !important;
-    accent-color: #007cba !important;
-}
-div.woocommerce.wrap .simproba-role-field input[type="number"] {
-    width: 100px !important;
-    padding: 8px !important;
-    border: 1px solid #ddd !important;
-    border-radius: 4px !important;
-    transition: border-color 0.2s ease !important;
-}
-div.woocommerce.wrap .simproba-role-field input[type="number"]:focus {
-    border-color: #007cba !important;
-    outline: none !important;
-    box-shadow: 0 0 0 1px #007cba !important;
-}
-/* Styles pour les interrupteurs */
-div.woocommerce.wrap .toggle-switch {
-    position: relative !important;
-    display: inline-block !important;
-    width: 40px !important;
-    height: 20px !important;
-}
-div.woocommerce.wrap .toggle-switch input[type="checkbox"] {
-    opacity: 0 !important;
-    width: 0 !important;
-    height: 0 !important;
-}
-div.woocommerce.wrap .toggle-switch .slider {
-    position: absolute !important;
-    cursor: pointer !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    background-color: #ccc !important;
-    transition: 0.4s !important;
-    border-radius: 20px !important;
-}
-div.woocommerce.wrap .toggle-switch .slider:before {
-    position: absolute !important;
-    content: "" !important;
-    height: 16px !important;
-    width: 16px !important;
-    left: 2px !important;
-    bottom: 2px !important;
-    background-color: white !important;
-    transition: 0.4s !important;
-    border-radius: 50% !important;
-}
-div.woocommerce.wrap .toggle-switch input:checked + .slider {
-    background-color: #007cba !important;
-}
-div.woocommerce.wrap .toggle-switch input:checked + .slider:before {
-    transform: translateX(20px) !important;
-}
-@media (max-width: 782px) {
-    div.woocommerce.wrap #simproba_category_selector_container {
-        flex-direction: column !important;
-        gap: 15px !important;
-    }
-    div.woocommerce.wrap .field-list {
-        min-width: 100% !important;
-        max-width: 100% !important;
-    }
-    div.woocommerce.wrap .arrows {
-        flex-direction: row !important;
-        gap: 15px !important;
-        justify-content: center !important;
-    }
-    div.woocommerce.wrap .simproba-role-field {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-    }
-    div.woocommerce.wrap .simproba-role-field .title {
-        min-width: auto !important;
-        margin-bottom: 5px !important;
-    }
-    div.woocommerce.wrap .simproba-role-field input[type="number"],
-    div.woocommerce.wrap .simproba-role-field select {
-        width: 100% !important;
-    }
+
+.field-list li:hover { background: #f0f0f1; }
+.field-list li.selected { background: #e5f8ff; color: #0071a1; }
+
+.arrows button {
+    display: block;
+    margin: 10px 0;
+    cursor: pointer;
 }

@@ -1,5 +1,8 @@
 <?php
-
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 if (!function_exists('simproba_debug_log')) {
     function simproba_debug_log($message, ...$args) {
         if (!defined('WP_DEBUG') || !WP_DEBUG) {

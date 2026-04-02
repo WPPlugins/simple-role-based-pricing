@@ -2,7 +2,7 @@
 
 /*
 Plugin Name: Simple Role Based Pricing
-Version: 1.1.9
+Version: 1.2.0
 Description: A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 Author: tlloancy
 Requires at least: 5.0
@@ -12,11 +12,24 @@ License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: simple-role-based-pricing
 Domain Path: /languages
+Requires Plugins: woocommerce
 */
 
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
+
+// Check WooCommerce
+if ( ! in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ), true ) ) {
+    return;
+}
+
+// === HPOS COMPATIBILITY (obligatoire) ===
+add_action( 'before_woocommerce_init', function() {
+    if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+    }
+});
 
 if (!extension_loaded('mbstring')) {
     add_action('admin_notices', function() {
@@ -26,23 +39,23 @@ if (!extension_loaded('mbstring')) {
 }
 
 require_once plugin_dir_path(__FILE__) . 'includes/core-functions.php';
-simproba_debug_log('Plugin Simple Role Based Pricing chargé.');
+simproba_debug_log('Plugin Simple Role Based Pricing chargÃ©.');
 
 if (!in_array('woocommerce/woocommerce.php', apply_filters('active_plugins', get_option('active_plugins')))) {
-    simproba_debug_log('WooCommerce non actif, plugin désactivé.');
+    simproba_debug_log('WooCommerce non actif, plugin dÃ©sactivÃ©.');
     return;
 }
 
-require_once plugin_dir_path(__FILE__) . 'includes/classes/RolePricingSettings.php';
-require_once plugin_dir_path(__FILE__) . 'includes/admin/admin-settings.php';
-require_once plugin_dir_path(__FILE__) . 'includes/admin/product-fields.php';
-require_once plugin_dir_path(__FILE__) . 'includes/admin/bulk-actions.php';
-require_once plugin_dir_path(__FILE__) . 'includes/admin/quick-edit.php';
-require_once plugin_dir_path(__FILE__) . 'includes/frontend/display.php';
-require_once plugin_dir_path(__FILE__) . 'includes/frontend/enqueue-scripts.php';
-require_once plugin_dir_path(__FILE__) . 'includes/utils/helpers.php';
-require_once plugin_dir_path(__FILE__) . 'includes/api/ajax-handlers.php';
-require_once plugin_dir_path(__FILE__) . 'includes/class-simproba-pricing.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/classes/RolePricingSettings.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/admin/admin-settings.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/admin/product-fields.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/admin/bulk-actions.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/admin/quick-edit.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/frontend/display.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/frontend/enqueue-scripts.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/utils/helpers.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/api/ajax-handlers.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-simproba-pricing.php';
 
 simproba_debug_log('Tous les fichiers inclus chargés.');
 

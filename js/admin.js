@@ -1,13 +1,13 @@
-console.log('Simple Role Based Pricing: admin.js chargé');
+//console.log('Simple Role Based Pricing: admin.js chargé');
  document.addEventListener('DOMContentLoaded', function() {
-     console.log('Simple Role Based Pricing: DOM chargé');
+//     console.log('Simple Role Based Pricing: DOM chargé');
      const form = document.getElementById('mainform');
      const saveButton = form ? form.querySelector('.woocommerce-save-button') : null;
      const roleSelector = document.getElementById('simproba_role_selector');
      const applyToSelector = document.getElementById('simproba_apply_to');
      const categorySelectorContainer = document.getElementById('simproba_category_selector_container');
      const fieldsContainer = document.getElementById('simproba_role_fields_container');
-     console.log('Éléments DOM :', {
+//     console.log('Éléments DOM :', {
          form: !!form,
          saveButton: !!saveButton,
          roleSelector: !!roleSelector,
@@ -16,22 +16,22 @@ console.log('Simple Role Based Pricing: admin.js chargé');
          fieldsContainer: !!fieldsContainer
      });
      if (!form || !saveButton || !roleSelector || !applyToSelector || !fieldsContainer) {
-         console.error('Simple Role Based Pricing: Éléments critiques manquants');
+//         console.error('Simple Role Based Pricing: Éléments critiques manquants');
          return;
      }
      const availableCategories = document.getElementById('available-categories')?.querySelector('ul');
      const selectedCategories = document.getElementById('selected-categories')?.querySelector('ul');
      if (!availableCategories || !selectedCategories) {
-         console.warn('Simple Role Based Pricing: Pools de catégories manquants');
+//         console.warn('Simple Role Based Pricing: Pools de catégories manquants');
      }
      function renderRoleFields(role) {
-         console.log('renderRoleFields appelée pour', role);
+//         console.log('renderRoleFields appelée pour', role);
          const enableInput = document.querySelector(`input[name="simproba_enable_${role}"]`);
          const discountTypeInput = document.querySelector(`input[name="simproba_discount_type_${role}"]`);
          const discountValueInput = document.querySelector(`input[name="simproba_discount_value_${role}"]`);
          const applyToInput = document.querySelector(`input[name="simproba_apply_to_${role}"]`);
          const categoriesInput = document.querySelector(`input[name="simproba_categories_${role}"]`);
-         console.log('Valeurs lues des champs cachés pour', role, ':', {
+//         console.log('Valeurs lues des champs cachés pour', role, ':', {
              enable: enableInput?.value,
              discount_type: discountTypeInput?.value,
              discount_value: discountValueInput?.value,
@@ -45,7 +45,7 @@ console.log('Simple Role Based Pricing: admin.js chargé');
              apply_to: applyToInput && applyToInput.value ? applyToInput.value : 'all',
              categories: categoriesInput && categoriesInput.value ? JSON.parse(categoriesInput.value || '[]') : []
          };
-         console.log('Settings chargés pour', role, ':', settings);
+//         console.log('Settings chargés pour', role, ':', settings);
          fieldsContainer.innerHTML = `
              <div class="simproba-role-field">
                  <label>
@@ -74,7 +74,7 @@ console.log('Simple Role Based Pricing: admin.js chargé');
              </div>
          `;
          if (availableCategories && selectedCategories) {
-             console.log('Catégories disponibles :', Array.from(availableCategories.querySelectorAll('li')).map(li => li.dataset.category));
+//             console.log('Catégories disponibles :', Array.from(availableCategories.querySelectorAll('li')).map(li => li.dataset.category));
              categorySelectorContainer.style.display = settings.apply_to === 'categories' ? 'flex' : 'none';
              selectedCategories.innerHTML = '';
              settings.categories.forEach(categoryId => {
@@ -97,12 +97,12 @@ console.log('Simple Role Based Pricing: admin.js chargé');
          }
      }
      function updateSettings(role) {
-         console.log('updateSettings appelée pour', role);
+//         console.log('updateSettings appelée pour', role);
          const enableCheckbox = document.getElementById(`simproba_enable_${role}`);
          const discountTypeSelect = document.getElementById(`simproba_discount_type_${role}`);
          const discountValueField = document.getElementById(`simproba_discount_value_${role}`);
          if (!enableCheckbox || !discountTypeSelect || !discountValueField) {
-             console.error('Éléments de champ manquants pour le rôle :', role);
+//             console.error('Éléments de champ manquants pour le rôle :', role);
              return;
          }
          let enableInput = document.querySelector(`input[name="simproba_enable_${role}"]`);
@@ -147,7 +147,7 @@ console.log('Simple Role Based Pricing: admin.js chargé');
          categoriesInput.value = availableCategories && selectedCategories
              ? JSON.stringify(Array.from(selectedCategories.querySelectorAll('li')).map(li => parseInt(li.dataset.category)))
              : '[]';
-         console.log('Mise à jour des champs cachés pour', role, ':', {
+//         console.log('Mise à jour des champs cachés pour', role, ':', {
              enable: enableInput.value,
              discount_type: discountTypeInput.value,
              discount_value: discountValueInput.value,
@@ -172,7 +172,7 @@ console.log('Simple Role Based Pricing: admin.js chargé');
      function moveCategories(direction) {
          const role = roleSelector.value;
          if (!availableCategories || !selectedCategories) {
-             console.warn('Pools de catégories absents');
+ //            console.warn('Pools de catégories absents');
              return;
          }
          const fromList = direction === 'right' ? availableCategories : selectedCategories;
@@ -218,12 +218,12 @@ console.log('Simple Role Based Pricing: admin.js chargé');
      }
      form.addEventListener('change', function(event) {
          const role = roleSelector.value;
-         console.log('Simple Role Based Pricing: Changement détecté', event.target);
+//         console.log('Simple Role Based Pricing: Changement détecté', event.target);
          updateSettings(role);
      });
      form.addEventListener('submit', function(event) {
          const role = roleSelector.value;
-         console.log('Soumission du formulaire POST pour', role);
+//         console.log('Soumission du formulaire POST pour', role);
          updateSettings(role);
          saveButton.removeAttribute('disabled');
      });

@@ -1,5 +1,11 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-04-02 - version 1.2.0
+* Performance: Cleaned up all debug logs and console.log for production use.
+* Fix: Added explicit WooCommerce activation check.
+* Fix: Declared full High-Performance Order Storage (HPOS) compatibility.
+* Fix: UI Overhaul - Removed custom background styles to match WooCommerce Native UI.
+
 2026-03-13 - version 1.1.9
 * Made Specific Categories fully free and usable without Pro restrictions.
 

@@ -61,25 +61,26 @@
                      'id' => 'simproba_settings',
                      'desc' => esc_html__('Configure global pricing rules for user roles.', 'simple-role-based-pricing'),
                  ),
-                 array(
-                     'title' => esc_html__('Select Role', 'simple-role-based-pricing'),
-                     'id' => 'simproba_role_selector',
-                     'type' => 'select',
-                     'options' => array_combine(array_keys($roles), array_map(function($name) { return esc_html($name); }, $roles)),
-                     'desc' => esc_html__('Select a role to configure its pricing settings.', 'simple-role-based-pricing'),
-                     'css' => 'min-width: 200px;',
-                 ),
-                 array(
-                     'title' => esc_html__('Apply To', 'simple-role-based-pricing'),
-                     'id' => 'simproba_apply_to',
-                     'type' => 'select',
-                     'options' => [
-                         'all' => __('All Products', 'simple-role-based-pricing'),
-                         'categories' => __('Specific Categories', 'simple-role-based-pricing'),
-                     ],
-                     'desc' => esc_html__('Choose whether to apply pricing to all products or specific categories.', 'simple-role-based-pricing'),
-                     'css' => 'min-width: 200px;',
-                 ),
+array(
+    'title'    => esc_html__('Select Role', 'simple-role-based-pricing'),
+    'id'       => 'simproba_role_selector',
+    'type'     => 'select',
+    'options'  => array_combine(array_keys($roles), array_map('esc_html', $roles)),
+    'desc'     => esc_html__('Choose the user role you want to configure pricing for.', 'simple-role-based-pricing'),
+    'css'      => 'width: 240px;',                    // largeur plus naturelle
+    'class'    => 'wc-enhanced-select',               // classe Woo native (optionnel mais aide)
+),
+array(
+    'title'    => esc_html__('Apply To', 'simple-role-based-pricing'),
+    'id'       => 'simproba_apply_to',
+    'type'     => 'select',
+    'options'  => [
+        'all'        => __('All Products', 'simple-role-based-pricing'),
+        'categories' => __('Specific Categories', 'simple-role-based-pricing'),
+    ],
+    'desc'     => esc_html__('Apply this pricing rule to all products or only specific categories.', 'simple-role-based-pricing'),
+    'css'      => 'width: 240px;',
+),
                  array(
                      'type' => 'sectionend',
                      'id' => 'simproba_settings',
@@ -166,6 +167,49 @@
              <?php wp_nonce_field('simproba_settings_nonce', 'simproba_settings_nonce'); ?>
              <?php
              simproba_debug_log('Étape 23: Rendu des sections category_selector et role_fields dans output. Champs cachés générés pour tous les rôles.');
+             // ============================================================
+    // INSERER LE TABLEAU RÉCAPITULATIF ICI (Ligne ~213)
+    // ============================================================
+    echo '<hr style="margin: 40px 0 20px; border: 0; border-top: 1px solid #ddd;">';
+    echo '<h2>' . esc_html__('Role Based Pricing Overview', 'simple-role-based-pricing') . '</h2>';
+
+    global $wpdb;
+    $table_name = $wpdb->prefix . 'simproba_settings';
+    $rules = $wpdb->get_results("SELECT * FROM $table_name WHERE post_type = 'product'");
+    $all_roles = wp_roles()->get_names();
+
+    echo '<table class="wp-list-table widefat fixed striped" style="margin-bottom: 30px;">';
+    echo '<thead><tr>';
+    echo '<th>' . esc_html__('User Role', 'simple-role-based-pricing') . '</th>';
+    echo '<th>' . esc_html__('Enabled', 'simple-role-based-pricing') . '</th>';
+    echo '<th>' . esc_html__('Discount Type', 'simple-role-based-pricing') . '</th>';
+    echo '<th>' . esc_html__('Value', 'simple-role-based-pricing') . '</th>';
+    echo '<th>' . esc_html__('Applied To', 'simple-role-based-pricing') . '</th>';
+    echo '</tr></thead><tbody>';
+
+    foreach ($all_roles as $role_key => $role_name) {
+        $rule = null;
+        foreach ($rules as $r) {
+            if ($r->role === $role_key) {
+                $rule = $r;
+                break;
+            }
+        }
+        $enabled = ($rule && $rule->enable === 'yes') ? '<span style="color:#007cba;">✓ Yes</span>' : '<span style="color:#999;">✗ No</span>';
+        $type    = $rule ? ucfirst($rule->discount_type) : '—';
+        $value   = $rule ? $rule->discount_value : '—';
+        $categories_count = ($rule && !empty($rule->categories)) ? count(json_decode($rule->categories, true)) : 0;
+$apply = ($categories_count > 0) ? "Specific Categories ($categories_count)" : 'All Products';
+
+        echo '<tr>';
+        echo '<td><strong>' . esc_html($role_name) . '</strong></td>';
+        echo '<td>' . $enabled . '</td>';
+        echo '<td>' . esc_html($type) . '</td>';
+        echo '<td>' . esc_html($value) . '</td>';
+        echo '<td>' . esc_html($apply) . '</td>';
+        echo '</tr>';
+    }
+    echo '</tbody></table>';
              simproba_debug_log('Étape 24: Fin de output() pour Role Based Pricing.');
          }
          public function save() {

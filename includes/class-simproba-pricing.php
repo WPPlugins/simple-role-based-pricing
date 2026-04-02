@@ -1,4 +1,8 @@
 <?php
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 class Simproba_Pricing {
     private $coupon_code = 'simproba_role_discount';
 
