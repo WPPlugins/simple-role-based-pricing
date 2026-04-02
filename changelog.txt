@@ -1,5 +1,8 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-04-03 - version 1.2.1
+* Fix: Some console logs were badly commented.
+
 2026-04-02 - version 1.2.0
 * Performance: Cleaned up all debug logs and console.log for production use.
 * Fix: Added explicit WooCommerce activation check.

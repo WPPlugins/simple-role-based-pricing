@@ -7,14 +7,14 @@
      const applyToSelector = document.getElementById('simproba_apply_to');
      const categorySelectorContainer = document.getElementById('simproba_category_selector_container');
      const fieldsContainer = document.getElementById('simproba_role_fields_container');
-//     console.log('Éléments DOM :', {
+/*     console.log('Éléments DOM :', {
          form: !!form,
          saveButton: !!saveButton,
          roleSelector: !!roleSelector,
          applyToSelector: !!applyToSelector,
          categorySelectorContainer: !!categorySelectorContainer,
          fieldsContainer: !!fieldsContainer
-     });
+     });*/
      if (!form || !saveButton || !roleSelector || !applyToSelector || !fieldsContainer) {
 //         console.error('Simple Role Based Pricing: Éléments critiques manquants');
          return;
@@ -31,13 +31,13 @@
          const discountValueInput = document.querySelector(`input[name="simproba_discount_value_${role}"]`);
          const applyToInput = document.querySelector(`input[name="simproba_apply_to_${role}"]`);
          const categoriesInput = document.querySelector(`input[name="simproba_categories_${role}"]`);
-//         console.log('Valeurs lues des champs cachés pour', role, ':', {
+/*         console.log('Valeurs lues des champs cachés pour', role, ':', {
              enable: enableInput?.value,
              discount_type: discountTypeInput?.value,
              discount_value: discountValueInput?.value,
              apply_to: applyToInput?.value,
              categories: categoriesInput?.value
-         });
+         });*/
          const settings = {
              enable: enableInput && enableInput.value ? enableInput.value : 'no',
              discount_type: discountTypeInput && discountTypeInput.value ? discountTypeInput.value : 'percentage',
@@ -147,13 +147,13 @@
          categoriesInput.value = availableCategories && selectedCategories
              ? JSON.stringify(Array.from(selectedCategories.querySelectorAll('li')).map(li => parseInt(li.dataset.category)))
              : '[]';
-//         console.log('Mise à jour des champs cachés pour', role, ':', {
+/*         console.log('Mise à jour des champs cachés pour', role, ':', {
              enable: enableInput.value,
              discount_type: discountTypeInput.value,
              discount_value: discountValueInput.value,
              apply_to: applyToInput.value,
              categories: categoriesInput.value
-         });
+         });*/
          saveButton.removeAttribute('disabled');
          if (categorySelectorContainer) {
              categorySelectorContainer.style.display = applyToSelector.value === 'categories' ? 'flex' : 'none';

@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 6.9
 **Requires PHP**: 7.4
-**Stable Tag**: 1.2.0
+**Stable Tag**: 1.2.1
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 1.2.1 =
+* Fix: Some console logs were badly commented.
 
 = 1.2.0 =
 * Performance: Cleaned up all debug logs and console.log for production use.
