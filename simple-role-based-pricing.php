@@ -2,7 +2,7 @@
 
 /*
 Plugin Name: Simple Role Based Pricing
-Version: 1.2.1
+Version: 1.2.2
 Description: A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 Author: tlloancy
 Requires at least: 5.0
@@ -67,11 +67,25 @@ function simproba_activate() {
     global $wpdb;
     $table_name = $wpdb->prefix . 'simproba_settings';
     $charset_collate = $wpdb->get_charset_collate();
-    $sql = "CREATE TABLE $table_name ( id INT(11) UNSIGNED AUTO_INCREMENT, role VARCHAR(50) NOT NULL, post_type VARCHAR(20) NOT NULL DEFAULT 'product', discount_type ENUM('fixed', 'percentage', 'fixed_price') NOT NULL, discount_value DECIMAL(10,2) NOT NULL, categories TEXT DEFAULT NULL, PRIMARY KEY (id), UNIQUE KEY unique_role_post_type (role, post_type) ) $charset_collate;";
+
+    // SQL COMPLET ET PROPRE (avec enable)
+    $sql = "CREATE TABLE $table_name (
+        id INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+        role VARCHAR(50) NOT NULL,
+        enable VARCHAR(3) DEFAULT 'no',
+        post_type VARCHAR(20) NOT NULL DEFAULT 'product',
+        discount_type ENUM('fixed', 'percentage', 'fixed_price') NOT NULL,
+        discount_value DECIMAL(10,2) NOT NULL,
+        categories TEXT DEFAULT NULL,
+        PRIMARY KEY  (id),
+        UNIQUE KEY unique_role_post_type (role, post_type)
+    ) $charset_collate;";
+
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql);
-    add_option('simproba_version', '1.0.0');
-    simproba_debug_log('Plugin activé, table créée.');
+
+    update_option('simproba_version', '1.2.2');
+    simproba_debug_log('Plugin activé, table créée/mise à jour avec colonne enable.');
 }
 
 add_filter('woocommerce_show_admin_notice', function($show, $notice_type) {

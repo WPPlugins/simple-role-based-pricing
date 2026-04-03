@@ -3,35 +3,6 @@
  simproba_debug_log('Étape 0: Fichier admin-settings.php chargé.');
  add_filter('woocommerce_get_settings_pages', 'simproba_add_settings_page', 30);
  function simproba_add_settings_page($settings) {
-     simproba_debug_log('Étape 1: Ajout de la page de paramètres Role Based Pricing.');
-     global $wpdb;
-     $table_name = $wpdb->prefix . 'simproba_settings';
-     $charset_collate = $wpdb->get_charset_collate();
-     $sql = "CREATE TABLE %s (
-         id INT(11) UNSIGNED AUTO_INCREMENT,
-         role VARCHAR(50) NOT NULL,
-         enable VARCHAR(3) DEFAULT 'no',
-         post_type VARCHAR(20) NOT NULL DEFAULT 'product',
-         discount_type ENUM('fixed', 'percentage', 'fixed_price') NOT NULL,
-         discount_value DECIMAL(10,2) NOT NULL,
-         categories TEXT DEFAULT NULL,
-         PRIMARY KEY (id),
-         UNIQUE KEY unique_role_post_type (role, post_type)
-     ) $charset_collate;";
-     simproba_debug_log('Étape 2: Vérification de l\'existence de la table %s.', $table_name);
-     if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) != $table_name) {
-         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-         simproba_debug_log('Étape 3: Table %s absente, tentative de création.', $table_name);
-         dbDelta(sprintf($sql, $table_name));
-         if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) == $table_name) {
-             simproba_debug_log('Étape 4: Table %s créée avec succès.', $table_name);
-         } else {
-             simproba_debug_log('Étape 5: Erreur - Échec de la création de la table %s. Erreur: ' . $wpdb->last_error, $table_name);
-             return;
-         }
-     } else {
-         simproba_debug_log('Étape 6: Table %s déjà présente.', $table_name);
-     }
      class Simproba_Settings_Role_Pricing extends WC_Settings_Page {
          public function __construct() {
              $this->id = 'role_pricing';
