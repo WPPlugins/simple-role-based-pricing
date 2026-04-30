@@ -1,8 +1,5 @@
 *** Simple Role Based Pricing Changelog ***
 
-2026-04-03 - version 1.2.2
-* Fix: Add missing 'enable' column and move DB setup to activation.
-
 2026-04-03 - version 1.2.1
 * Fix: Some console logs were badly commented.
 

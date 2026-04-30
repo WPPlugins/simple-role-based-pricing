@@ -15,7 +15,7 @@ class Simproba_Role_Pricing_Settings {
 
     private function __construct() {
         global $wpdb;
-        $table_name = $wpdb->prefix . "simproba_settings";
+        $table_name = esc_sql( $wpdb->prefix . "simproba_settings" );
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $results = $wpdb->get_results("SELECT * FROM {$table_name}", ARRAY_A);
         $this->settings = [];

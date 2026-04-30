@@ -2,7 +2,7 @@
 
 /*
 Plugin Name: Simple Role Based Pricing
-Version: 1.2.2
+Version: 2.0.0
 Description: A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 Author: tlloancy
 Requires at least: 5.0
@@ -12,6 +12,8 @@ License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: simple-role-based-pricing
 Domain Path: /languages
+WC requires at least: 8.0
+WC tested up to: 10.7
 Requires Plugins: woocommerce
 */
 
@@ -41,11 +43,7 @@ if (!extension_loaded('mbstring')) {
 require_once plugin_dir_path(__FILE__) . 'includes/core-functions.php';
 simproba_debug_log('Plugin Simple Role Based Pricing chargÃ©.');
 
-if (!in_array('woocommerce/woocommerce.php', apply_filters('active_plugins', get_option('active_plugins')))) {
-    simproba_debug_log('WooCommerce non actif, plugin dÃ©sactivÃ©.');
-    return;
-}
-
+require_once plugin_dir_path( __FILE__ ) . 'includes/admin/user-pricing.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/classes/RolePricingSettings.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin/admin-settings.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin/product-fields.php';
@@ -59,7 +57,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-simproba-pricing.php'
 
 simproba_debug_log('Tous les fichiers inclus chargés.');
 
-$role_pricing_settings = Simproba_Role_Pricing_Settings::get_instance();
+$simproba_role_pricing_settings = Simproba_Role_Pricing_Settings::get_instance();
 simproba_debug_log('Instance Simproba_Role_Pricing_Settings créée.');
 
 register_activation_hook(__FILE__, 'simproba_activate');
@@ -84,7 +82,7 @@ function simproba_activate() {
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql);
 
-    update_option('simproba_version', '1.2.2');
+    update_option('simproba_version', '1.0.0');
     simproba_debug_log('Plugin activé, table créée/mise à jour avec colonne enable.');
 }
 
@@ -111,18 +109,3 @@ add_filter('woocommerce_order_needs_payment', function($needs_payment, $order, $
     }
     return $needs_payment;
 }, 10, 3);
-
-// Hook logger disabled to reduce clutter
-/*
-static $hooks = [];
-add_action('all', function ($hook) use (&$hooks) {
-    $hooks[] = $hook;
-    simproba_debug_log('Hook exécuté: %s', $hook);
-    error_log('Simproba Hook exécuté: ' . $hook);
-});
-add_action('wp_footer', function () use (&$hooks) {
-    if (is_cart() || is_checkout()) {
-        echo '<pre>Hooks exécutés sur panier/checkout: ' . print_r(array_unique($hooks), true) . '</pre>';
-    }
-}, 9999);
-*/

@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 6.9
 **Requires PHP**: 7.4
-**Stable Tag**: 1.2.2
+**Stable Tag**: 2.0.0
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,15 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.0.0 =
+* Major: Complete pricing engine refactor. Fully migrated from the "Legacy Coupon" system to a "Native Filter" architecture (improved performance and stability).
+* New Feature: User-Specific Pricing (Granularity). You can now set custom discounts for individual users that override global role-based rules.
+* Stability: Implemented an anti-loop static flag ($is_calculating) to prevent server crashes during recursive price calls.
+* Compatibility: Added REST API and Admin-side detection to ensure prices remain original during data exports or back-office management.
+* Logic: Improved conflict management. The plugin now automatically yields if a product is already on native sale or if an "Individual use" coupon is applied to the cart.
+* Tweak: Tested and confirmed compatibility with WooCommerce 10.7 and WordPress 6.7.
+* Cleanup: Conditionnal Class Loading and Removed redundant debug logs and optimized class loading for a lighter footprint.
 
 = 1.2.2 =
 * Fix: Add missing 'enable' column and move DB setup to activation.

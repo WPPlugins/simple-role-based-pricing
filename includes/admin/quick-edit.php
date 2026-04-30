@@ -4,10 +4,12 @@ defined('ABSPATH') or die('No direct access!');
 add_action('quick_edit_custom_box', 'simproba_quick_edit_fields', 10, 2);
 function simproba_quick_edit_fields($column_name, $post_type) {
     if ($post_type !== 'product' || $column_name !== 'name') return;
+    
     $role_pricing_settings = Simproba_Role_Pricing_Settings::get_instance();
     $roles = $role_pricing_settings->get_active_roles();
+    
     simproba_debug_log('Champs d\'édition rapide affichés pour les rôles : ' . implode(', ', $roles));
-    wp_nonce_field('simproba_quick_edit_nonce', 'simproba_quick_edit_nonce');
+    wp_nonce_field('simproba_quick_edit_nonce', 'simproba_quick_edit_nonce_field');
     ?>
     <fieldset class="inline-edit-col-right">
         <div class="inline-edit-col">
@@ -37,13 +39,17 @@ function simproba_quick_edit_fields($column_name, $post_type) {
 
 add_action('save_post', 'simproba_save_quick_edit', 10, 2);
 function simproba_save_quick_edit($post_id, $post) {
-    if ($post->post_type !== 'product' || defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
-    if (!current_user_can('edit_posts')) {
+    // 1. Vérifications de base
+    if ($post->post_type !== 'product' || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)) return;
+    
+    // 2. Vérification des permissions
+    if (!current_user_can('edit_post', $post_id)) {
         simproba_debug_log('Erreur : Utilisateur non autorisé à modifier le produit ' . $post_id);
         return;
     }
-    if (!isset($_POST['simproba_quick_edit_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['simproba_quick_edit_nonce'])), 'simproba_quick_edit_nonce')) {
-        simproba_debug_log('Erreur : Nonce invalide pour l\'édition rapide du produit ' . $post_id);
+    
+    // 3. Vérification du Nonce (avec wp_unslash)
+    if (!isset($_POST['simproba_quick_edit_nonce_field']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['simproba_quick_edit_nonce_field'])), 'simproba_quick_edit_nonce')) {
         return;
     }
 
@@ -51,16 +57,23 @@ function simproba_save_quick_edit($post_id, $post) {
     $roles = $role_pricing_settings->get_active_roles();
 
     foreach ($roles as $role) {
-        if (isset($_POST["simproba_discount_type_$role"])) {
-            $discount_type = sanitize_text_field($_POST["simproba_discount_type_$role"]);
+        // Type de remise
+        $field_type = "simproba_discount_type_$role";
+        if (isset($_POST[$field_type])) {
+            $discount_type = sanitize_text_field(wp_unslash($_POST[$field_type]));
             if (in_array($discount_type, ['', 'percentage', 'fixed'], true)) {
                 update_post_meta($post_id, "simproba_discount_type_$role", $discount_type);
                 simproba_debug_log("Mise à jour du type de remise pour le rôle $role sur le produit $post_id : $discount_type");
             }
         }
-        if (isset($_POST["simproba_discount_value_$role"])) {
-            $discount_value = floatval($_POST["simproba_discount_value_$role"]);
-            if ($discount_value >= 0) {
+        
+        // Valeur de remise
+        $field_value = "simproba_discount_value_$role";
+        if (isset($_POST[$field_value])) {
+            $discount_value = sanitize_text_field(wp_unslash($_POST[$field_value]));
+            $discount_value = ($discount_value !== '') ? floatval($discount_value) : '';
+            
+            if ($discount_value === '' || $discount_value >= 0) {
                 update_post_meta($post_id, "simproba_discount_value_$role", $discount_value);
                 simproba_debug_log("Mise à jour de la valeur de remise pour le rôle $role sur le produit $post_id : $discount_value");
             }
