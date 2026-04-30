@@ -116,6 +116,18 @@ function simproba_add_settings_page($settings) {
             <?php wp_nonce_field('simproba_settings_nonce', 'simproba_settings_nonce_field'); ?>
 
             <hr style="margin: 40px 0 20px; border: 0; border-top: 1px solid #ddd;">
+            <div style="background: #fff; border: 1px solid #ccd0d4; border-left: 4px solid #007cba; padding: 15px; margin: 20px 0; max-width: 800px;">
+                <p style="margin: 0; line-height: 1.5;">
+                    <span class="dashicons dashicons-info" style="color: #007cba; vertical-align: middle;"></span> 
+                    <strong><?php esc_html_e('Need a user exception?', 'simple-role-based-pricing'); ?></strong><br>
+                    <?php esc_html_e('Individual prices take priority over role-based rules. To set one, go to ', 'simple-role-based-pricing'); ?>
+                    <a href="<?php echo esc_url(admin_url('users.php')); ?>" style="font-weight: bold;">
+                        <?php esc_html_e('Users', 'simple-role-based-pricing'); ?>
+                    </a>, 
+                    <?php esc_html_e('edit a profile, and look for the section:', 'simple-role-based-pricing'); ?> 
+                    <code style="background: #f0f0f1; padding: 3px 6px; border-radius: 3px; font-weight: bold; border: 1px solid #dcdcde;">Simple Role Based Pricing - Individual</code>.
+                </p>
+            </div>
             <h2><?php esc_html_e('Role Based Pricing Overview', 'simple-role-based-pricing'); ?></h2>
             <table class="wp-list-table widefat fixed striped">
                 <thead>
