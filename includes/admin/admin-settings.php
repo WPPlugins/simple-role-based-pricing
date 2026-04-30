@@ -137,7 +137,24 @@ function simproba_add_settings_page($settings) {
                             <td><?php echo wp_kses_post($enabled); ?></td>
                             <td><?php echo esc_html($rule ? ucfirst($rule['discount_type']) : '—'); ?></td>
                             <td><?php echo esc_html($rule ? $rule['discount_value'] : '—'); ?></td>
-                            <td><?php echo esc_html(($rule && count($rule['categories']) > 0) ? /* translators: %d: number of categories */ sprintf(__('Specific Categories (%d)', 'simple-role-based-pricing'), count($rule['categories'])) : __('All Products', 'simple-role-based-pricing')); ?></td>
+                            <td>
+                              <?php if ($rule && !empty($rule['categories'])) : ?>
+                                  <details>
+                                      <summary style="cursor:pointer; color:#007cba;">
+                                          <?php /* translators: %d: number of categories */
+                                          printf(__('Specific Categories (%d)', 'simple-role-based-pricing'), count($rule['categories'])); ?>
+                                      </summary>
+                                      <ul style="margin: 5px 0 0 15px; font-size: 0.85em; list-style: disc;">
+                                          <?php foreach ($rule['categories'] as $cat_id) : 
+                                              $term = get_term($cat_id, 'product_cat');
+                                              echo '<li>' . ($term ? esc_html($term->name) : 'ID: ' . (int)$cat_id) . '</li>';
+                                          endforeach; ?>
+                                      </ul>
+                                  </details>
+                              <?php else : ?>
+                                  <?php esc_html_e('All Products', 'simple-role-based-pricing'); ?>
+                              <?php endif; ?>
+                          </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

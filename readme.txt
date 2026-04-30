@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 6.9
 **Requires PHP**: 7.4
-**Stable Tag**: 2.0.1
+**Stable Tag**: 2.0.2
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.0.2 (2026-04-30) =
+* UI: Added expandable category previews in the Role Overview table for better configuration tracking.
 
 = 2.0.1 (2026-04-30) =
 * Fix: Resolved role selector UI freeze caused by WooCommerce Select2 overlay. Bug present since 1.2.0 i'm truely sorry for didn't paying attention.
