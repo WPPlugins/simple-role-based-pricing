@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 6.9
 **Requires PHP**: 7.4
-**Stable Tag**: 2.0.3
+**Stable Tag**: 2.1.0
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,14 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.1.0 (2026-05-02) =
+* **Major Architecture Overhaul**: Migrated data storage to a centralized JSON format for superior flexibility and future-proofing.
+* **Smart Time-Based Rules**: Introduced a scheduling system to define specific start and end dates for role-based discounts.
+* **Per-Category Granularity**: Enabled unique discount types and values for each category individually, independent of global role settings.
+* **Advanced Admin Interface**: Implemented a dynamic category selector with real-time JSON rule generation and improved UI feedback.
+* **Optimized Pricing Engine**: Refactored the calculation logic into a dedicated class for better performance and easier debugging.
+* **Enhanced Data Integrity**: The system now dynamically filters active rules based on date validity at the point of calculation.
 
 = 2.0.3 (2026-04-30) =
 * Improvement: Added a clear notice in the settings to explain how individual user price overrides work.

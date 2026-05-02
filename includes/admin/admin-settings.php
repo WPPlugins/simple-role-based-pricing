@@ -51,10 +51,16 @@ function simproba_add_settings_page($settings) {
         public function output() {
             global $wpdb;
             $table_name = esc_sql( $wpdb->prefix . 'simproba_settings' );
-            
+
             // Requête SQL sécurisée
             $db_settings = $wpdb->get_results($wpdb->prepare(
                 "SELECT role, enable, discount_type, discount_value, categories FROM {$table_name} WHERE post_type = %s",
+                'product'
+            ));
+
+            // Ligne 57 : On ajoute 'rules' à la requête SQL
+            $db_settings = $wpdb->get_results($wpdb->prepare(
+                "SELECT role, enable, discount_type, discount_value, categories, rules FROM {$table_name} WHERE post_type = %s",
                 'product'
             ));
 
@@ -65,7 +71,8 @@ function simproba_add_settings_page($settings) {
                     'discount_type'  => $setting->discount_type ?: 'percentage',
                     'discount_value' => floatval($setting->discount_value) ?: 0,
                     'apply_to'       => !empty($setting->categories) ? 'categories' : 'all',
-                    'categories'     => $setting->categories ? json_decode($setting->categories, true) : []
+                    'categories'     => $setting->categories ? json_decode($setting->categories, true) : [],
+                    'rules'          => $setting->rules ? json_decode($setting->rules, true) : [] // ON RÉCUPÈRE LES RÈGLES ICI
                 ];
             }
 
@@ -102,16 +109,54 @@ function simproba_add_settings_page($settings) {
                     <ul></ul>
                 </div>
             </div>
+            <div id="simproba_planning_container" style="margin-top: 20px; border: 1px solid #ddd; background: #fff;">
+                <!-- Le bandeau cliquable pour déployer -->
+                <div id="simproba_planning_toggle" style="padding: 10px 15px; background: #f0f0f1; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <h4 style="margin: 0; font-size: 14px;">
+                        <span class="dashicons dashicons-calendar-alt" style="vertical-align: middle; margin-right: 5px;"></span>
+                        <?php esc_html_e('Discount Planning (Optional)', 'simple-role-based-pricing'); ?>
+                    </h4>
+                    <span class="dashicons dashicons-arrow-down-alt2 toggle-icon"></span>
+                </div>
+
+                <!-- Le contenu qui se cache/s'affiche -->
+                <div id="simproba_planning_content" style="padding: 15px; display: none; border-top: 1px solid #ddd;">
+    <div style="display: flex; gap: 20px;">
+        <p>
+            <label><strong><?php esc_html_e('Start Date', 'simple-role-based-pricing'); ?></strong></label><br>
+            <input type="datetime-local" id="simproba_display_date_start" class="regular-text">
+        </p>
+        <p>
+            <label><strong><?php esc_html_e('End Date', 'simple-role-based-pricing'); ?></strong></label><br>
+            <input type="datetime-local" id="simproba_display_date_end" class="regular-text">
+        </p>
+    </div>
+    <p class="description"><?php esc_html_e('Leave empty for permanent discount.', 'simple-role-based-pricing'); ?></p>
+</div>
+            </div>
             <div id="simproba_role_fields_container" style="margin-top: 20px;"></div>
             <?php
             foreach ($roles as $role => $name) :
-                $vals = isset($db_settings_map[$role]) ? $db_settings_map[$role] : [];
-                ?>
+                            $vals = isset($db_settings_map[$role]) ? $db_settings_map[$role] : [];
+                            $rules = isset($vals['rules']) ? $vals['rules'] : [];
+                            $global_planning = $rules['global'] ?? [];
+                        ?>
                 <input type="hidden" name="simproba_enable_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($vals['enable'] ?? 'no'); ?>">
                 <input type="hidden" name="simproba_discount_type_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($vals['discount_type'] ?? 'percentage'); ?>">
                 <input type="hidden" name="simproba_discount_value_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($vals['discount_value'] ?? 0); ?>">
                 <input type="hidden" name="simproba_apply_to_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($vals['apply_to'] ?? 'all'); ?>">
                 <input type="hidden" name="simproba_categories_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr(json_encode($vals['categories'] ?? [])); ?>">
+
+                <!-- CRUCIAL : On ajoute le champ rules pour que le JS puisse le lire -->
+                <?php 
+                // On s'assure que le statut 'enable' de la DB est inclus dans l'objet envoyé au JS
+                $rules_with_enable = $rules;
+                $rules_with_enable['enable'] = $vals['enable'] ?? 'no';
+                ?>
+                <input type="hidden" name="simproba_rules_<?php echo esc_attr($role); ?>" value='<?php echo esc_attr(json_encode($rules_with_enable)); ?>'>
+
+                <input type="hidden" name="simproba_date_start_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($global_planning['date_start'] ?? ''); ?>">
+                <input type="hidden" name="simproba_date_end_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($global_planning['date_end'] ?? ''); ?>">
             <?php endforeach; ?>
             <?php wp_nonce_field('simproba_settings_nonce', 'simproba_settings_nonce_field'); ?>
 
@@ -137,6 +182,7 @@ function simproba_add_settings_page($settings) {
                         <th><?php esc_html_e('Discount Type', 'simple-role-based-pricing'); ?></th>
                         <th><?php esc_html_e('Value', 'simple-role-based-pricing'); ?></th>
                         <th><?php esc_html_e('Applied To', 'simple-role-based-pricing'); ?></th>
+                        <th><?php esc_html_e('Status / Planning', 'simple-role-based-pricing'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -154,18 +200,76 @@ function simproba_add_settings_page($settings) {
                                   <details>
                                       <summary style="cursor:pointer; color:#007cba;">
                                           <?php /* translators: %d: number of categories */
-                                          printf(__('Specific Categories (%d)', 'simple-role-based-pricing'), count($rule['categories'])); ?>
+                                          printf(esc_html__('Specific Categories (%d)', 'simple-role-based-pricing'), count($rule['categories'])); ?>
                                       </summary>
                                       <ul style="margin: 5px 0 0 15px; font-size: 0.85em; list-style: disc;">
-                                          <?php foreach ($rule['categories'] as $cat_id) : 
-                                              $term = get_term($cat_id, 'product_cat');
-                                              echo '<li>' . ($term ? esc_html($term->name) : 'ID: ' . (int)$cat_id) . '</li>';
-                                          endforeach; ?>
+                                          <?php 
+                                            // 1. On décode les catégories si c'est encore du JSON (sécurité)
+                                            $current_categories = is_string($rule['categories']) ? json_decode($rule['categories'], true) : $rule['categories'];
+                                            if (!is_array($current_categories)) $current_categories = [];
+                                            
+                                            // 2. On récupère les règles (en vérifiant si c'est déjà un tableau ou une string JSON)
+                                            $rules_raw = isset($rule['rules']) ? $rule['rules'] : [];
+                                            $full_rules = is_string($rules_raw) ? json_decode($rules_raw, true) : (is_array($rules_raw) ? $rules_raw : []);
+                                            
+                                            // On s'assure que $full_rules est bien un tableau avant d'extraire les catégories
+                                            $category_rules = (is_array($full_rules) && isset($full_rules['categories'])) ? $full_rules['categories'] : [];
+                                            
+                                            foreach ($current_categories as $cat_id) :  
+    $term = get_term($cat_id, 'product_cat');
+    $cat_name = ($term && !is_wp_error($term)) ? $term->name : 'ID: ' . (int)$cat_id;
+    
+    $id_key = (string)$cat_id;
+    $cat_rule = isset($category_rules[$id_key]) ? $category_rules[$id_key] : null;
+
+    echo '<li>';
+    echo esc_html($cat_name);
+
+    if ($cat_rule && isset($cat_rule['type']) && $cat_rule['type'] !== 'global') {
+        $val = $cat_rule['value'] ?? '0';
+        $symbol = ($cat_rule['type'] === 'fixed_price') ? '€' : '%';
+        $type_label = ($cat_rule['type'] === 'fixed_price') ? 'Prix Fixe' : 'Remise';
+
+        echo ' : <strong style="color: #46b450;">' . esc_html($val) . esc_html($symbol) . '</strong>';
+        echo ' <small style="color: #666;">(' . esc_html($type_label) . ')</small>';
+    } else {
+        echo ' : <span style="color: #999; font-style: italic;">(Global)</span>';
+    }
+    echo '</li>';
+endforeach;
+                                          ?>
                                       </ul>
                                   </details>
                               <?php else : ?>
                                   <?php esc_html_e('All Products', 'simple-role-based-pricing'); ?>
                               <?php endif; ?>
+                          </td>
+<td>
+                              <?php
+                              if ($rule && isset($rule['rules'])) {
+                                  $rules_data = is_string($rule['rules']) ? json_decode($rule['rules'], true) : $rule['rules'];
+                                  $start = !empty($rules_data['global']['date_start']) ? $rules_data['global']['date_start'] : null;
+                                  $end   = !empty($rules_data['global']['date_end']) ? $rules_data['global']['date_end'] : null;
+
+                                  if (!$start && !$end) {
+                                      echo '<span style="color:#999;">—</span>'; // Permanent
+                                  } else {
+                                      $now = current_time('timestamp');
+                                      $start_ts = $start ? strtotime($start) : 0;
+                                      $end_ts = $end ? strtotime($end) : 2147483647; // Max int (2038+)
+
+                                      if ($now < $start_ts) {
+                                          echo '<span title="' . esc_attr($start) . '">⏳ ' . esc_html__('Scheduled', 'simple-role-based-pricing') . '</span>';
+                                      } elseif ($now > $end_ts) {
+                                          echo '<span style="color:#d63638;">❌ ' . esc_html__('Expired', 'simple-role-based-pricing') . '</span>';
+                                      } else {
+                                          echo '<span style="color:#46b450;">✅ ' . esc_html__('Active', 'simple-role-based-pricing') . '</span>';
+                                      }
+                                  }
+                              } else {
+                                  echo '—';
+                              }
+                              ?>
                           </td>
                         </tr>
                     <?php endforeach; ?>
@@ -175,50 +279,71 @@ function simproba_add_settings_page($settings) {
         }
 
         public function save() {
-            if (!isset($_POST['simproba_settings_nonce_field']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['simproba_settings_nonce_field'])), 'simproba_settings_nonce')) {
-                return;
-            }
-
-            if (!current_user_can('manage_woocommerce')) {
-                return;
-            }
-
-            global $wpdb;
-            $table_name = $wpdb->prefix . 'simproba_settings';
-            $roles = wp_roles()->get_names();
-
-            // On vide avant de réinsérer (logique actuelle conservée mais sécurisée)
-            $wpdb->delete($table_name, array('post_type' => 'product'), array('%s'));
-
-            foreach ($roles as $role => $name) {
-                $enable = isset($_POST["simproba_enable_{$role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_enable_{$role}"])) : 'no';
-                
-                if ($enable === 'yes') {
-                    $discount_type  = isset($_POST["simproba_discount_type_{$role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_discount_type_{$role}"])) : 'percentage';
-                    $discount_value = isset($_POST["simproba_discount_value_{$role}"]) ? floatval(wp_unslash($_POST["simproba_discount_value_{$role}"])) : 0;
-                    $apply_to       = isset($_POST["simproba_apply_to_{$role}"]) ? sanitize_text_field(wp_unslash($_POST["simproba_apply_to_{$role}"])) : 'all';
-                    $categories_raw = isset($_POST["simproba_categories_{$role}"]) ? wp_unslash($_POST["simproba_categories_{$role}"]) : '[]';
-                    
-                    $categories = json_decode($categories_raw, true);
-                    if (!is_array($categories)) { $categories = []; }
-                    $categories = array_map('intval', $categories);
-
-                    $wpdb->insert(
-                        $table_name,
-                        array(
-                            'role'           => $role,
-                            'enable'         => $enable,
-                            'post_type'      => 'product',
-                            'discount_type'  => $discount_type,
-                            'discount_value' => $discount_value,
-                            'categories'     => ($apply_to === 'categories' && !empty($categories)) ? json_encode($categories) : null,
-                        ),
-                        array('%s', '%s', '%s', '%s', '%f', '%s')
-                    );
-                }
-            }
-            parent::save();
+        if (!isset($_POST['simproba_settings_nonce_field']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['simproba_settings_nonce_field'])), 'simproba_settings_nonce')) {
+            return;
         }
+
+        if (!current_user_can('manage_woocommerce')) {
+            return;
+        }
+
+        global $wpdb;
+        $table_name = esc_sql($wpdb->prefix . 'simproba_settings'); // Pas d'esc_sql ici, on l'utilisera dans prepare
+        $roles = wp_roles()->get_names();
+
+        // On ne supprime que si on est sûr de traiter les données
+        foreach ($roles as $role => $name) {
+                $rules_field = "simproba_rules_{$role}";
+            
+                // 1. On récupère le JSON envoyé par le JS
+                if (isset($_POST[$rules_field]) && $role === $_POST['simproba_role_selector']) {
+                    $raw_data = wp_unslash($_POST[$rules_field]);
+                    $data = json_decode($raw_data, true);
+            
+                    if ($data && isset($data['enable']) && $data['enable'] === 'yes') {
+                        // Extraction des données du JSON
+                        $enable         = 'yes';
+                        $discount_type  = sanitize_text_field($data['discount_type'] ?? 'percentage');
+                        $discount_value = floatval($data['discount_value'] ?? 0);
+                        $apply_to       = sanitize_text_field($data['apply_to'] ?? 'all');
+            
+                        // On prépare l'objet rules complet pour la base de données
+                        $final_categories = ($apply_to === 'all') ? [] : ($data['categories'] ?? []);
+
+$rules = [
+    'global' => [
+        'discount_type'  => $discount_type,
+        'discount_value' => $discount_value,
+        'date_start'     => sanitize_text_field($data['date_start'] ?? ''),
+        'date_end'       => sanitize_text_field($data['date_end'] ?? ''),
+    ],
+    'categories' => $final_categories
+];
+
+// Sauvegarde avec REPLACE INTO
+$wpdb->query($wpdb->prepare(
+    "REPLACE INTO `$table_name` (role, enable, post_type, discount_type, discount_value, categories, rules) 
+     VALUES (%s, %s, %s, %s, %f, %s, %s)",
+    $role,
+    $enable,
+    'product',
+    $discount_type,
+    $discount_value,
+    json_encode(array_keys($final_categories)), // Sera [] si apply_to est 'all'
+    json_encode($rules)
+));
+                        continue; // On passe au rôle suivant
+                    } else {
+                          // 2. LE ELSE : Ne supprime QUE le rôle sélectionné s'il est décoché
+                          $wpdb->delete($table_name, ['role' => $role, 'post_type' => 'product'], ['%s', '%s']);
+                    }
+                }
+            
+                // 2. Fallback ou suppression si désactivé
+                // $wpdb->delete($table_name, ['role' => $role, 'post_type' => 'product'], ['%s', '%s']);
+        }
+        parent::save();
+    }
     }
     $settings[] = new Simproba_Settings_Role_Pricing();
     return $settings;
