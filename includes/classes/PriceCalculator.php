@@ -54,140 +54,136 @@ class Simproba_Price_Calculator {
      * Logique centrale de calcul du prix modifié
      */
     public function get_modified_price( $product ) {
-        if ( ! $product || ! is_a( $product, 'WC_Product' ) ) {
+    if ( ! $product || ! is_a( $product, 'WC_Product' ) ) {
+        return false;
+    }
+
+    // === ANTI-BOUCLE (amélioré) ===
+    static $is_calculating = [];
+    $product_id = $product->get_id();
+    if ( isset( $is_calculating[$product_id] ) ) {
+        return $product->get_regular_price();
+    }
+    $is_calculating[$product_id] = true;
+
+    try {
+        $regular_price = (float) $product->get_regular_price();
+        $current_price = (float) $product->get_price( 'edit' );
+
+        // 1. PRIORITÉ AUX PROMOS / SOLDES EXISTANTES
+        if ( $product->is_on_sale() || $current_price < $regular_price ) {
+            unset( $is_calculating[$product_id] );
+            return $current_price;
+        }
+
+        // ==================== CORRECTION PRINCIPALE ====================
+        // Ne PAS appliquer la logique si c'est un produit variable parent
+        // (c'est ce qui cassait tes tests au "reset variations")
+        if ( $product->is_type( 'variable' ) ) {
+            unset( $is_calculating[$product_id] );
+            return false;                    // On laisse WooCommerce gérer le prix (range / min)
+        }
+
+        // Prix régulier vide ou zéro (variation sans prix, etc.)
+        if ( ! $regular_price || $regular_price <= 0 ) {
+            unset( $is_calculating[$product_id] );
             return false;
         }
 
-        static $is_calculating = false;
-        if ( $is_calculating ) {
-            return $product->get_regular_price();
+        // Pas d'utilisateur connecté
+        if ( ! is_user_logged_in() ) {
+            unset( $is_calculating[$product_id] );
+            return $regular_price;
         }
-        $is_calculating = true;
 
-        try {
-            $product_id = $product->get_id();
-            $regular_price = (float) $product->get_regular_price();
-            $current_price = (float) $product->get_price( 'edit' );
+        $user = wp_get_current_user();
 
-            // 1. Priorité aux soldes natives
-            if ( $product->is_on_sale() || $current_price < $regular_price ) {
-                $is_calculating = false;
-                return $current_price;
-            }
+        // --- GESTION DES CATÉGORIES (version plus fiable) ---
+        $product_id_for_cats = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+        $product_cats = wc_get_product_term_ids( $product_id_for_cats, 'product_cat' ); // Mieux que wp_get_post_terms
 
-            if ( ! $regular_price || ! is_user_logged_in() ) {
-                $is_calculating = false;
-                return $regular_price;
-            }
-
-            $user = wp_get_current_user();
-            //simproba_debug_log("--- Début calcul pour Produit #$product_id (User: {$user->user_login}) ---");
-
-            // 2. Priorité Individuelle (User Meta)
-            $individual_pricing = get_user_meta( $user->ID, '_simproba_custom_pricing', true );
-            if ( is_array( $individual_pricing ) && ! empty( $individual_pricing['value'] ) ) {
-                $val  = (float) $individual_pricing['value'];
-                $type = $individual_pricing['type'] ?? 'percentage';
-                //simproba_debug_log("Match: Prix individuel trouvé ($val / $type)");
-                $is_calculating = false;
-                return $this->apply_discount_logic( $regular_price, $val, $type );
-            }
+        // 2. Priorité Individuelle
+        $individual_pricing = get_user_meta( $user->ID, '_simproba_custom_pricing', true );
+        if ( is_array( $individual_pricing ) && ! empty( $individual_pricing['value'] ) ) {
+            $val = (float) $individual_pricing['value'];
+            $type = $individual_pricing['type'] ?? 'percentage';
+            unset( $is_calculating[$product_id] );
+            return $this->apply_discount_logic( $regular_price, $val, $type );
+        }
 
             // 3. Règles par Rôle
             global $wpdb;
-            $table_name = esc_sql($wpdb->prefix . 'simproba_settings');
+
             $rules_results = $wpdb->get_results( $wpdb->prepare(
-                "SELECT role, discount_type, discount_value, categories, rules FROM $table_name WHERE post_type = %s AND enable = %s", 
+                "SELECT role, rules FROM " . $wpdb->prefix . "simproba_settings WHERE post_type = %s AND enable = %s", 
                 'product', 'yes'
             ) );
 
             if ( empty( $rules_results ) ) {
-                //simproba_debug_log("Aucune règle active trouvée en BDD.");
-                $is_calculating = false;
+                unset( $is_calculating[$product_id] );
                 return $regular_price;
             }
 
-            $user_roles   = (array) $user->roles;
-            $product_cats = array_map( 'intval', $product->get_category_ids() );
-            $now          = current_time( 'timestamp' );
+            $user_roles    = (array) $user->roles;
+            $now           = current_time( 'timestamp' );
             $applied_price = null;
-
-            //simproba_debug_log("Roles utilisateur: " . implode(', ', $user_roles));
-            //simproba_debug_log("Catégories du produit: " . implode(', ', $product_cats));
 
             foreach ( $user_roles as $role ) {
                 foreach ( $rules_results as $rule ) {
                     if ( $rule->role !== $role ) continue;
 
-                    //simproba_debug_log("Analyse règle pour le rôle: $role");
+                    $rule_data = json_decode( $rule->rules, true );
+                    if ( empty( $rule_data ) ) continue;
 
                     // Vérification Planning
-                    if ( ! empty( $rule->rules ) ) {
-                        $planning = json_decode( $rule->rules, true );
-                        $start = !empty($planning['date_start']) ? strtotime($planning['date_start']) : 0;
-                        $end   = !empty($planning['date_end']) ? strtotime($planning['date_end']) : 0;
-                        if ( ( $start > 0 && $now < $start ) || ( $end > 0 && $now > $end ) ) {
-                            simproba_debug_log("Règle ignorée (Planning hors dates)");
-                            continue;
-                        }
+                    $start = !empty($rule_data['date_start']) ? strtotime($rule_data['date_start']) : 0;
+                    $end   = !empty($rule_data['date_end']) ? strtotime($rule_data['date_end']) : 0;
+                    if ( ( $start > 0 && $now < $start ) || ( $end > 0 && $now > $end ) ) {
+                        continue;
                     }
 
-                    $rule_cats = $rule->categories ? json_decode( $rule->categories, true ) : [];
+                    // On récupère les infos globales du JSON (car les colonnes SQL n'existent plus)
+                    $global_type  = $rule_data['discount_type'] ?? 'percentage';
+                    $global_value = (float)($rule_data['discount_value'] ?? 0);
+                    $detail_cats  = $rule_data['categories'] ?? [];
 
-                    // CAS A : DETAIL
-                    $rule_data = ! empty( $rule->rules ) ? json_decode( $rule->rules, true ) : [];
-                    $detail_cats = $rule_data['categories'] ?? [];
-
+                    // CAS A : MATCH PAR CATÉGORIE
                     if ( ! empty( $detail_cats ) ) {
-                        //simproba_debug_log("Analyse Détail dans 'rules' pour le rôle $role");
-
                         foreach ( $product_cats as $p_cat_id ) {
                             $cat_id_str = (string)$p_cat_id;
-
-                            // On vérifie si cette catégorie de produit existe dans le JSON detail
                             if ( isset( $detail_cats[$cat_id_str] ) ) {
                                 $cat_setting = $detail_cats[$cat_id_str];
-
-                                // Si la valeur est > 0, on applique ce prix/remise spécifique
+                                
+                                // Si valeur spécifique > 0
                                 if ( isset($cat_setting['value']) && (float)$cat_setting['value'] > 0 ) {
                                     $val  = (float)$cat_setting['value'];
-                                    $type = $cat_setting['type'] ?? $rule->discount_type;
-
-                                    //simproba_debug_log("!!! MATCH DÉTAIL TROUVÉ !!! Cat #$cat_id_str -> $val ($type)");
-                                    $is_calculating = false;
+                                    $type = $cat_setting['type'] ?? $global_type;
+                                    unset( $is_calculating[$product_id] );
                                     return $this->apply_discount_logic( $regular_price, $val, $type );
                                 }
-
-                                // Si la valeur est 0 ou "global", on prend la remise par défaut de la règle
-                                //simproba_debug_log("Match Catégorie #$cat_id_str (Mode Global). Remise: {$rule->discount_value}");
-                                $applied_price = $this->apply_discount_logic( $regular_price, (float)$rule->discount_value, $rule->discount_type );
-                                break; // On a trouvé la catégorie, pas besoin de checker les autres du produit
+                                
+                                // Sinon on applique la remise globale de ce rôle
+                                $applied_price = $this->apply_discount_logic( $regular_price, $global_value, $global_type );
+                                break;
                             }
                         }
                     }
 
-                    // CAS B : GLOBAL (Si aucune catégorie spécifique n'a matché au dessus)
-                    else if ( $applied_price === null ) {
-                        //simproba_debug_log("Match GLOBAL (Pas de catégories définies)");
-                        $applied_price = $this->apply_discount_logic( $regular_price, (float)$rule->discount_value, $rule->discount_type );
+                    // CAS B : GLOBAL (Si aucune catégorie n'est définie dans la règle)
+                    if ( $applied_price === null && empty($detail_cats) ) {
+                        $applied_price = $this->apply_discount_logic( $regular_price, $global_value, $global_type );
                     }
                 }
                 if ($applied_price !== null) break;
             }
 
-            if ( $applied_price !== null ) {
-                //simproba_debug_log("Prix final appliqué: $applied_price");
-                $is_calculating = false;
-                return $applied_price;
-            }
-
-            //simproba_debug_log("Aucun match trouvé, retour prix régulier.");
-            $is_calculating = false;
-            return $regular_price;
+            unset( $is_calculating[$product_id] );
+            return ( $applied_price !== null ) ? $applied_price : $regular_price;
 
         } catch ( Exception $e ) {
-            simproba_debug_log("ERREUR FATALE: " . $e->getMessage());
-            $is_calculating = false;
+            if ( isset( $product_id ) && isset( $is_calculating ) ) {
+                unset( $is_calculating[$product_id] );
+            }
             return $product->get_regular_price();
         }
     }

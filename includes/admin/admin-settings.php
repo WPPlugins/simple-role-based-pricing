@@ -50,29 +50,23 @@ function simproba_add_settings_page($settings) {
 
         public function output() {
             global $wpdb;
-            $table_name = esc_sql( $wpdb->prefix . 'simproba_settings' );
 
-            // Requête SQL sécurisée
             $db_settings = $wpdb->get_results($wpdb->prepare(
-                "SELECT role, enable, discount_type, discount_value, categories FROM {$table_name} WHERE post_type = %s",
-                'product'
-            ));
-
-            // Ligne 57 : On ajoute 'rules' à la requête SQL
-            $db_settings = $wpdb->get_results($wpdb->prepare(
-                "SELECT role, enable, discount_type, discount_value, categories, rules FROM {$table_name} WHERE post_type = %s",
+                "SELECT role, enable, rules FROM " . $wpdb->prefix . "simproba_settings WHERE post_type = %s",
                 'product'
             ));
 
             $db_settings_map = [];
             foreach ($db_settings as $setting) {
+                $rules = $setting->rules ? json_decode($setting->rules, true) : []; // On définit $rules ici
                 $db_settings_map[$setting->role] = [
                     'enable'         => $setting->enable ?: 'no',
-                    'discount_type'  => $setting->discount_type ?: 'percentage',
-                    'discount_value' => floatval($setting->discount_value) ?: 0,
-                    'apply_to'       => !empty($setting->categories) ? 'categories' : 'all',
-                    'categories'     => $setting->categories ? json_decode($setting->categories, true) : [],
-                    'rules'          => $setting->rules ? json_decode($setting->rules, true) : [] // ON RÉCUPÈRE LES RÈGLES ICI
+                    'rules'          => $rules, // ON RÉCUPÈRE LES RÈGLES ICI
+                    // On extrait les valeurs pour le JS et les inputs hidden
+                    'discount_type'  => $rules['global']['discount_type'] ?? 'percentage',
+                    'discount_value' => $rules['global']['discount_value'] ?? 0,
+                    'apply_to'       => !empty($rules['categories']) ? 'categories' : 'all',
+                    'categories'     => $rules['categories'] ?? []
                 ];
             }
 
@@ -214,21 +208,34 @@ function simproba_add_settings_page($settings) {
                                             
                                             // On s'assure que $full_rules est bien un tableau avant d'extraire les catégories
                                             $category_rules = (is_array($full_rules) && isset($full_rules['categories'])) ? $full_rules['categories'] : [];
-                                            
-                                            foreach ($current_categories as $cat_id) :  
-    $term = get_term($cat_id, 'product_cat');
-    $cat_name = ($term && !is_wp_error($term)) ? $term->name : 'ID: ' . (int)$cat_id;
-    
-    $id_key = (string)$cat_id;
-    $cat_rule = isset($category_rules[$id_key]) ? $category_rules[$id_key] : null;
+                                           
+                                            foreach ($current_categories as $cat_id => $data_or_id) :  
+    // Si $data_or_id est un tableau (cas du JSON categories), l'ID est la clé $cat_id
+    // Si c'est juste un ID (cas simple), on l'utilise directement
+    $final_cat_id = is_array($data_or_id) ? $cat_id : $data_or_id;
+    $term = get_term($final_cat_id, 'product_cat');
+    $cat_name = ($term && !is_wp_error($term)) ? $term->name : 'ID: ' . (int)$final_cat_id;
+     
+    // Récupération de la règle spécifique pour cette catégorie
+    $cat_rule = isset($category_rules[$final_cat_id]) ? $category_rules[$final_cat_id] : null; 
 
     echo '<li>';
     echo esc_html($cat_name);
 
     if ($cat_rule && isset($cat_rule['type']) && $cat_rule['type'] !== 'global') {
         $val = $cat_rule['value'] ?? '0';
-        $symbol = ($cat_rule['type'] === 'fixed_price') ? '€' : '%';
-        $type_label = ($cat_rule['type'] === 'fixed_price') ? 'Prix Fixe' : 'Remise';
+        $type = $cat_rule['type'];
+
+        if ($type === 'fixed_price') {
+            $symbol = get_woocommerce_currency_symbol();
+            $type_label = esc_html__('Fixed Price', 'simple-role-based-pricing');
+        } elseif ($type === 'fixed') {
+            $symbol = get_woocommerce_currency_symbol();
+            $type_label = esc_html__('Fixed Amount', 'simple-role-based-pricing');
+        } else { // percentage
+            $symbol = '%';
+            $type_label = esc_html__('Percentage', 'simple-role-based-pricing');
+        }
 
         echo ' : <strong style="color: #46b450;">' . esc_html($val) . esc_html($symbol) . '</strong>';
         echo ' <small style="color: #666;">(' . esc_html($type_label) . ')</small>';
@@ -297,6 +304,7 @@ endforeach;
             
                 // 1. On récupère le JSON envoyé par le JS
                 if (isset($_POST[$rules_field]) && $role === $_POST['simproba_role_selector']) {
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
                     $raw_data = wp_unslash($_POST[$rules_field]);
                     $data = json_decode($raw_data, true);
             
@@ -321,15 +329,13 @@ $rules = [
 ];
 
 // Sauvegarde avec REPLACE INTO
+// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 $wpdb->query($wpdb->prepare(
-    "REPLACE INTO `$table_name` (role, enable, post_type, discount_type, discount_value, categories, rules) 
-     VALUES (%s, %s, %s, %s, %f, %s, %s)",
+    "REPLACE INTO " . $wpdb->prefix . "simproba_settings (role, enable, post_type, rules) 
+     VALUES (%s, %s, %s, %s)",
     $role,
     $enable,
     'product',
-    $discount_type,
-    $discount_value,
-    json_encode(array_keys($final_categories)), // Sera [] si apply_to est 'all'
     json_encode($rules)
 ));
                         continue; // On passe au rôle suivant

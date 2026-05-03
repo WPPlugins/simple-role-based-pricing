@@ -1,5 +1,42 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-05-03 - version 2.1.1
+* **Database Optimization**: Fully deprecated the legacy SQL schema.
+* **Data Migration**: Successfully moved all standalone columns ('discount_type', 'discount_value', 'categories') into a unified 'rules' JSON blob.
+* **Logic Fix**: Corrected category name retrieval in the Overview table (no more "ID: 1" fallback).
+* **Currency Support**: Switched to native WooCommerce currency symbols for global compatibility.
+
+2026-05-02 - version 2.1.0
+* **Major Architecture Overhaul**: Migrated data storage to a centralized JSON format for superior flexibility and future-proofing.
+* **Smart Time-Based Rules**: Introduced a scheduling system to define specific start and end dates for role-based discounts.
+* **Per-Category Granularity**: Enabled unique discount types and values for each category individually, independent of global role settings.
+* **Advanced Admin Interface**: Implemented a dynamic category selector with real-time JSON rule generation and improved UI feedback.
+* **Optimized Pricing Engine**: Refactored the calculation logic into a dedicated class for better performance and easier debugging.
+* **Enhanced Data Integrity**: The system now dynamically filters active rules based on date validity at the point of calculation.
+
+2026-04-30 - version 2.0.3
+* Improvement: Added a clear notice in the settings to explain how individual user price overrides work.
+
+2026-04-30 - version 2.0.2
+* UI: Added expandable category previews in the Role Overview table for better configuration tracking.
+
+2026-04-30 - version 2.0.1
+* Fix: Resolved role selector UI freeze caused by WooCommerce Select2 overlay. Bug present since 1.2.0 i'm truely sorry for didn't paying attention.
+* Fix: Implemented jQuery-based event listeners to properly detect role changes when Select2 is active.
+* Debug: Restored admin console logging to improve real-time troubleshooting of DOM interactions.
+
+2026-04-30 - version 2.0.0
+* Major: Complete pricing engine refactor. Fully migrated from the "Legacy Coupon" system to a "Native Filter" architecture (improved performance and stability).
+* New Feature: User-Specific Pricing (Granularity). You can now set custom discounts for individual users that override global role-based rules.
+* Stability: Implemented an anti-loop static flag ($is_calculating) to prevent server crashes during recursive price calls.
+* Compatibility: Added REST API and Admin-side detection to ensure prices remain original during data exports or back-office management.
+* Logic: Improved conflict management. The plugin now automatically yields if a product is already on native sale or if an "Individual use" coupon is applied to the cart.
+* Tweak: Tested and confirmed compatibility with WooCommerce 10.7 and WordPress 6.7.
+* Cleanup: Conditionnal Class Loading and Removed redundant debug logs and optimized class loading for a lighter footprint.
+
+2026-04-03 - version 1.2.2
+* Fix: Add missing 'enable' column and move DB setup to activation.
+
 2026-04-03 - version 1.2.1
 * Fix: Some console logs were badly commented.
 

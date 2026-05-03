@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 6.9
 **Requires PHP**: 7.4
-**Stable Tag**: 2.1.0
+**Stable Tag**: 2.1.1
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,12 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.1.1 (2026-05-03) =
+* **Database Optimization**: Fully deprecated the legacy SQL schema.
+* **Data Migration**: Successfully moved all standalone columns ('discount_type', 'discount_value', 'categories') into a unified 'rules' JSON blob.
+* **Logic Fix**: Corrected category name retrieval in the Overview table (no more "ID: 1" fallback).
+* **Currency Support**: Switched to native WooCommerce currency symbols for global compatibility.
 
 = 2.1.0 (2026-05-02) =
 * **Major Architecture Overhaul**: Migrated data storage to a centralized JSON format for superior flexibility and future-proofing.
