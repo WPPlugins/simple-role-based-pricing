@@ -164,7 +164,7 @@ function simproba_add_settings_page($settings) {
                         <?php esc_html_e('Users', 'simple-role-based-pricing'); ?>
                     </a>, 
                     <?php esc_html_e('edit a profile, and look for the section:', 'simple-role-based-pricing'); ?> 
-                    <code style="background: #f0f0f1; padding: 3px 6px; border-radius: 3px; font-weight: bold; border: 1px solid #dcdcde;">Simple Role Based Pricing - Individual</code>.
+                    <code style="background: #f0f0f1; padding: 3px 6px; border-radius: 3px; font-weight: bold; border: 1px solid #dcdcde;"><?php esc_html_e('Simple Role Based Pricing - Individual', 'simple-role-based-pricing'); ?></code>.
                 </p>
             </div>
             <h2><?php esc_html_e('Role Based Pricing Overview', 'simple-role-based-pricing'); ?></h2>
@@ -182,7 +182,7 @@ function simproba_add_settings_page($settings) {
                 <tbody>
                     <?php foreach ($roles as $role_key => $role_name) : 
                         $rule = isset($db_settings_map[$role_key]) ? $db_settings_map[$role_key] : null;
-                        $enabled = ($rule && $rule['enable'] === 'yes') ? '<span style="color:#007cba;">✓ Yes</span>' : '<span style="color:#999;">✗ No</span>';
+                        $enabled = ($rule && $rule['enable'] === 'yes') ? '<span style="color:#007cba;">✓ ' . esc_html__('Yes', 'simple-role-based-pricing') . '</span>' : '<span style="color:#999;">✗ ' . esc_html__('No', 'simple-role-based-pricing') . '</span>';
                         ?>
                         <tr>
                             <td><strong><?php echo esc_html($role_name); ?></strong></td>
@@ -240,7 +240,7 @@ function simproba_add_settings_page($settings) {
         echo ' : <strong style="color: #46b450;">' . esc_html($val) . esc_html($symbol) . '</strong>';
         echo ' <small style="color: #666;">(' . esc_html($type_label) . ')</small>';
     } else {
-        echo ' : <span style="color: #999; font-style: italic;">(Global)</span>';
+        echo ' : <span style="color: #999; font-style: italic;">(' . esc_html__('Global', 'simple-role-based-pricing') . ')</span>';
     }
     echo '</li>';
 endforeach;

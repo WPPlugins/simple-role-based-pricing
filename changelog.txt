@@ -1,5 +1,8 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-05-04 - version 2.1.1
+* **Internationalization Complete**: All text strings are now properly prepared for translations (i18n). Ready for multiple languages.
+
 2026-05-03 - version 2.1.1
 * **Database Optimization**: Fully deprecated the legacy SQL schema.
 * **Data Migration**: Successfully moved all standalone columns ('discount_type', 'discount_value', 'categories') into a unified 'rules' JSON blob.
