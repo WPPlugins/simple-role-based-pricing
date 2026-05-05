@@ -1,5 +1,8 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-05-05 - version 2.2.0
+* Removal of the mbstring dependency — it was limiting and causing friction during activation
+
 2026-05-04 - version 2.1.1
 * **Internationalization Complete**: All text strings are now properly prepared for translations (i18n). Ready for multiple languages.
 
