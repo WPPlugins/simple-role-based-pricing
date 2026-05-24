@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 7.0
 **Requires PHP**: 7.4
-**Stable Tag**: 2.3.0
+**Stable Tag**: 2.3.1
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.3.1 (2026-05-24) =
+* **Fix**: Enable toggle was not clickable after the 2.3.0 layout change (restored label association and full hit area on the switch).
 
 = 2.3.0 (2026-05-24) =
 * **Admin workspace**: New block-based settings layout with collapsible sections, drag-and-drop reordering, and a sticky “Plan” sidebar for quicker navigation.

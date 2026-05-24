@@ -192,11 +192,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
         enableContainer.innerHTML = `
             <div class="simproba-enable-row">
-                <span class="simproba-enable-label">${srbpL10n.enable}</span>
-                <div class="toggle-switch">
+                <label class="simproba-enable-label" for="simproba_enable_${role}">${srbpL10n.enable}</label>
+                <label class="toggle-switch" for="simproba_enable_${role}">
                     <input type="checkbox" id="simproba_enable_${role}" ${settings.enable === 'yes' ? 'checked' : ''}>
                     <span class="slider"></span>
-                </div>
+                </label>
                 <span id="simproba_rule_status" class="simproba-rule-status simproba-rule-status--inactive"></span>
             </div>
         `;

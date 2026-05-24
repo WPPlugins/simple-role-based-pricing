@@ -1,5 +1,8 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-05-24 - version 2.3.1
+* **Fix**: Enable toggle was not clickable after the 2.3.0 layout change (restored label association and full hit area on the switch).
+
 2026-05-24 - version 2.3.0
 * **Admin workspace**: New block-based settings layout with collapsible sections, drag-and-drop reordering, and a sticky “Plan” sidebar for quicker navigation.
 * **Clearer role setup**: Removed the redundant “Role configuration” block. The Enable switch now sits directly under Select Role and Apply To.
