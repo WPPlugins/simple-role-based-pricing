@@ -1,5 +1,11 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-05-24 - version 2.3.3
+* Bump: readme version was still in 2.3.1.
+
+2026-05-24 - version 2.3.2
+* Fix 2.3.1: restore working Enable toggle (revert to 2.2.0 label pattern)
+
 2026-05-24 - version 2.3.1
 * **Fix**: Enable toggle was not clickable after the 2.3.0 layout change (restored label association and full hit area on the switch).
 

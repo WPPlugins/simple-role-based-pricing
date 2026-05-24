@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 7.0
 **Requires PHP**: 7.4
-**Stable Tag**: 2.3.1
+**Stable Tag**: 2.3.3
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,12 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.3.3 (2026-05-24) =
+* Bump: Readme version was still in 2.3.1.
+
+= 2.3.2 (2026-05-24) =
+* Fix 2.3.1: restore working Enable toggle (revert to 2.2.0 label pattern)
 
 = 2.3.1 (2026-05-24) =
 * **Fix**: Enable toggle was not clickable after the 2.3.0 layout change (restored label association and full hit area on the switch).
