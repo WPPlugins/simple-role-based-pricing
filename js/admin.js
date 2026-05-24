@@ -411,185 +411,580 @@ applyToSelector.addEventListener('change', () => {
     if (roleSelector.value) renderRoleFields(roleSelector.value);
 
     /* ================================================
-       WORKSPACE — BLOC DRAG & DROP + PANEL SYNC
+       WORKSPACE — ordre unique + Plan canvas (vue fractale)
     ================================================ */
-    const blocksContainer = document.getElementById('simproba-blocks');
     const panelList       = document.getElementById('simproba-panel-list');
+    const planCanvas      = document.getElementById('simproba-plan-canvas');
+    const planCatSlot     = document.getElementById('simproba-plan-cat-slot');
+    const planCatGhost    = document.getElementById('simproba-plan-cat-ghost');
+    const planStackBody   = document.getElementById('simproba-plan-stack-body');
+    const PINNED_BLOCK_ID = 'simproba-block-categories';
 
-    if (!blocksContainer || !panelList) return;
+    if (!planCanvas || !planStackBody) return;
+
+    const planBlockLabels = (function() {
+        try {
+            return JSON.parse(planCanvas.dataset.blockLabels || '{}');
+        } catch (e) {
+            return {};
+        }
+    })();
+    const planBlockSizes = (function() {
+        try {
+            return JSON.parse(planCanvas.dataset.blockSizes || '{}');
+        } catch (e) {
+            return {};
+        }
+    })();
+
+    const simprobaCfg = (typeof simprobaAdmin !== 'undefined') ? simprobaAdmin : {};
+    const layoutNonce = simprobaCfg.nonce || (typeof simprobaNonce !== 'undefined' ? simprobaNonce : '');
+
+    let blockOrder = normalizeBlockOrder(
+        (simprobaCfg.savedOrder && simprobaCfg.savedOrder.length)
+            ? simprobaCfg.savedOrder.filter(function(id) { return id !== 'simproba-block-config'; })
+            : (typeof simprobaSavedOrder !== 'undefined' && simprobaSavedOrder.length)
+                ? simprobaSavedOrder.filter(function(id) { return id !== 'simproba-block-config'; })
+                : REQUIRED_BLOCK_IDS.slice()
+    );
 
     let dragSrcBlock = null;
-    let dragSrcPanel = null;
+    let dragPlanChip = null;
+    let planCanvasBound = false;
+    /** Colonne produits du haut : uniquement si déposé explicitement sur le slot (data-categories-pinned). */
+    let categoriesPinned = planCanvas.dataset.categoriesPinned === '1';
+    if (planCanvas.dataset.categoriesPinned === undefined && simprobaCfg.categoriesPinned) {
+        categoriesPinned = true;
+    }
 
-    function getFullBlockOrder() {
-        const fromPanel = panelList
-            ? Array.from(panelList.querySelectorAll('.simproba-panel-item[data-target]')).map((i) => i.dataset.target)
-            : [];
-        const fromDom = REQUIRED_BLOCK_IDS.filter((id) => document.getElementById(id));
-        const order = [];
-        fromPanel.forEach((id) => {
-            if (id && !order.includes(id)) order.push(id);
+    function normalizeBlockOrder(order) {
+        const result = (order || []).filter(function(id) {
+            return REQUIRED_BLOCK_IDS.indexOf(id) !== -1;
         });
-        fromDom.forEach((id) => {
-            if (!order.includes(id)) order.push(id);
+        REQUIRED_BLOCK_IDS.forEach(function(id) {
+            if (result.indexOf(id) === -1) result.push(id);
         });
-        REQUIRED_BLOCK_IDS.forEach((id) => {
-            if (!order.includes(id)) order.push(id);
+        return result;
+    }
+
+    function getBlockStack() {
+        return document.getElementById('simproba-block-stack');
+    }
+
+    function getStackBlockIds() {
+        if (categoriesPinned) {
+            return blockOrder.filter(function(id) {
+                return id !== PINNED_BLOCK_ID;
+            });
+        }
+        return blockOrder.slice();
+    }
+
+    function categoriesInPlanColumn() {
+        return !!(planCatSlot && planCatSlot.querySelector(
+            '.simproba-plan-chip[data-target="' + PINNED_BLOCK_ID + '"]'
+        ));
+    }
+
+    function readLayoutFromCanvas() {
+        const stackIds = Array.from(planStackBody.querySelectorAll('.simproba-plan-chip')).map(function(c) {
+            return c.dataset.target;
         });
-        return order;
+        const pinned = categoriesInPlanColumn();
+        if (pinned) {
+            const stackOnly = stackIds.filter(function(id) {
+                return id !== PINNED_BLOCK_ID;
+            });
+            return {
+                order: normalizeBlockOrder([PINNED_BLOCK_ID].concat(stackOnly)),
+                pinned: true
+            };
+        }
+        return {
+            order: normalizeBlockOrder(stackIds),
+            pinned: false
+        };
+    }
+
+    function syncCategoriesPinnedState(pinned) {
+        categoriesPinned = !!pinned;
+        if (planCanvas) {
+            planCanvas.dataset.categoriesPinned = categoriesPinned ? '1' : '0';
+        }
+    }
+
+    function commitLayoutFromCanvas(persist) {
+        const layout = readLayoutFromCanvas();
+        const orderChanged = JSON.stringify(layout.order) !== JSON.stringify(blockOrder);
+        const pinChanged = categoriesPinned !== layout.pinned;
+        if (orderChanged || pinChanged) {
+            setBlockOrder(layout.order, persist, layout.pinned);
+        } else {
+            syncCategoriesPinnedState(layout.pinned);
+            renderPlanCanvas();
+        }
+    }
+
+    function categoriesInTopColumn() {
+        const col2 = document.querySelector('.simproba-top-col--categories');
+        const cat = document.getElementById(PINNED_BLOCK_ID);
+        return !!(col2 && cat && col2.contains(cat));
+    }
+
+    function shouldPinCategories() {
+        return categoriesPinned;
+    }
+
+    function readOrderFromStackDom() {
+        const stack = getBlockStack();
+        if (!stack) return blockOrder.slice();
+        const stackIds = Array.from(stack.querySelectorAll(':scope > .simproba-block')).map(function(b) {
+            return b.id;
+        });
+        if (!categoriesPinned) {
+            return normalizeBlockOrder(stackIds);
+        }
+        let si = 0;
+        return normalizeBlockOrder(blockOrder.map(function(id) {
+            if (id === PINNED_BLOCK_ID) return id;
+            return stackIds[si++] || id;
+        }));
     }
 
     function saveOrder() {
-        const order = getFullBlockOrder();
         const xhr = new XMLHttpRequest();
+        const pinnedVal = categoriesPinned ? '1' : '0';
         xhr.open('POST', ajaxurl);
         xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.onload = function() {
+            if (xhr.status >= 200 && xhr.status < 300 && planCanvas) {
+                planCanvas.dataset.categoriesPinned = pinnedVal;
+            }
+        };
         xhr.send(
             'action=simproba_save_blocks_order' +
-            '&nonce=' + encodeURIComponent(simprobaNonce) +
-            '&order=' + encodeURIComponent(JSON.stringify(order))
+            '&nonce=' + encodeURIComponent(layoutNonce) +
+            '&order=' + encodeURIComponent(JSON.stringify(blockOrder)) +
+            '&pinned=' + pinnedVal
         );
+    }
+
+    function applyBlockOrder() {
+        const col2 = document.querySelector('.simproba-top-col--categories');
+        const stack = getBlockStack();
+        const pinCat = shouldPinCategories();
+
+        blockOrder.forEach(function(id) {
+            const block = document.getElementById(id);
+            if (!block) return;
+            if (id === PINNED_BLOCK_ID) {
+                if (pinCat && col2) {
+                    col2.appendChild(block);
+                } else if (stack) {
+                    stack.appendChild(block);
+                }
+            } else if (stack) {
+                stack.appendChild(block);
+            }
+        });
+
+        if (col2) {
+            col2.classList.toggle('simproba-col-empty', col2.childElementCount === 0);
+        }
+
+        syncPanelState();
+    }
+
+    function fractalMarkupForBlock(id) {
+        const key = id.replace('simproba-block-', '');
+        if (id === 'simproba-block-overview') {
+            let cells = '';
+            for (let i = 0; i < 18; i++) cells += '<span class="cell"></span>';
+            return '<span class="simproba-plan-chip-fractal simproba-plan-chip-fractal--overview" aria-hidden="true">' + cells + '</span>';
+        }
+        if (id === 'simproba-block-categories') {
+            return (
+                '<span class="simproba-plan-chip-fractal simproba-plan-chip-fractal--categories" aria-hidden="true">' +
+                '<span class="col"><span class="line"></span><span class="line"></span><span class="line line-short"></span></span>' +
+                '<span class="col"><span class="line"></span><span class="line"></span><span class="line line-short"></span></span>' +
+                '</span>'
+            );
+        }
+        if (id === 'simproba-block-planning') {
+            return (
+                '<span class="simproba-plan-chip-fractal simproba-plan-chip-fractal--planning" aria-hidden="true">' +
+                '<span class="line"></span><span class="line line-short"></span>' +
+                '</span>'
+            );
+        }
+        return (
+            '<span class="simproba-plan-chip-fractal simproba-plan-chip-fractal--' + key + '" aria-hidden="true">' +
+            '<span class="line"></span></span>'
+        );
+    }
+
+    function createPlanChip(id) {
+        const chip = document.createElement('div');
+        const size = planBlockSizes[id] || 'm';
+        chip.className = 'simproba-plan-chip';
+        chip.dataset.target = id;
+        chip.dataset.size = size;
+        chip.setAttribute('draggable', 'true');
+        chip.setAttribute('role', 'button');
+        chip.setAttribute('tabindex', '0');
+        chip.setAttribute('title', planBlockLabels[id] || id);
+
+        const label = document.createElement('span');
+        label.className = 'simproba-plan-chip-label';
+        label.textContent = planBlockLabels[id] || id;
+
+        const body = document.createElement('div');
+        body.className = 'simproba-plan-chip-preview';
+        body.innerHTML = fractalMarkupForBlock(id);
+        const bar = document.createElement('span');
+        bar.className = 'simproba-plan-chip-bar';
+        body.appendChild(bar);
+
+        chip.appendChild(label);
+        chip.appendChild(body);
+        return chip;
+    }
+
+    function createDropSlot(zone, index) {
+        const slot = document.createElement('div');
+        slot.className = 'simproba-plan-drop-slot';
+        slot.dataset.zone = zone;
+        slot.dataset.insertIndex = String(index);
+        slot.setAttribute('aria-label', 'Drop zone');
+        return slot;
+    }
+
+    function updatePlanChipStates() {
+        planCanvas.querySelectorAll('.simproba-plan-chip').forEach(function(chip) {
+            const block = document.getElementById(chip.dataset.target);
+            if (!block) return;
+            const collapsed = block.classList.contains('is-collapsed');
+            chip.classList.toggle('is-collapsed-preview', collapsed);
+            chip.classList.toggle('is-active', chip.classList.contains('is-active'));
+            const bar = chip.querySelector('.simproba-plan-chip-bar');
+            if (bar) bar.style.width = collapsed ? '35%' : '100%';
+        });
+    }
+
+    function renderPlanCanvas() {
+        const stackIds = getStackBlockIds();
+
+        planCatSlot.innerHTML = '';
+        planStackBody.innerHTML = '';
+
+        if (planCatGhost) {
+            planCatGhost.classList.toggle('is-visible', !categoriesPinned);
+            if (!categoriesPinned) {
+                planCatSlot.appendChild(planCatGhost);
+            }
+        }
+
+        if (categoriesPinned) {
+            planCatSlot.appendChild(createPlanChip(PINNED_BLOCK_ID));
+        }
+
+        stackIds.forEach(function(id, index) {
+            planStackBody.appendChild(createDropSlot('stack', index));
+            planStackBody.appendChild(createPlanChip(id));
+        });
+        planStackBody.appendChild(createDropSlot('stack', stackIds.length));
+
+        updatePlanChipStates();
+    }
+
+    function scrollToBlock(blockId, navItem) {
+        const block = document.getElementById(blockId);
+        if (!block) return;
+        block.classList.remove('is-collapsed');
+        block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (navItem) {
+            panelList.querySelectorAll('.simproba-panel-nav-item').forEach(function(n) {
+                n.classList.remove('is-active');
+            });
+            navItem.classList.add('is-active');
+        }
+        planCanvas.querySelectorAll('.simproba-plan-chip').forEach(function(c) {
+            c.classList.remove('is-active');
+        });
+        const chip = planCanvas.querySelector('.simproba-plan-chip[data-target="' + blockId + '"]');
+        if (chip) {
+            chip.classList.add('is-active');
+            updatePlanChipStates();
+        }
+    }
+
+    function renderContextNav() {
+        if (!panelList) return;
+        let nav = document.getElementById('simproba-panel-block-nav');
+        if (!nav) {
+            const divider = document.createElement('li');
+            divider.className = 'simproba-panel-divider';
+            divider.setAttribute('aria-hidden', 'true');
+            panelList.appendChild(divider);
+            nav = document.createElement('ul');
+            nav.id = 'simproba-panel-block-nav';
+            nav.className = 'simproba-panel-block-nav';
+            nav.setAttribute('aria-label', 'Block navigation');
+            panelList.appendChild(nav);
+        }
+        nav.innerHTML = '';
+        blockOrder.forEach(function(id) {
+            const li = document.createElement('li');
+            li.className = 'simproba-panel-nav-item';
+            li.dataset.target = id;
+            li.setAttribute('role', 'button');
+            li.setAttribute('tabindex', '0');
+            const dot = document.createElement('span');
+            dot.className = 'simproba-panel-nav-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            const label = document.createElement('span');
+            label.className = 'simproba-panel-nav-label';
+            label.textContent = planBlockLabels[id] || id;
+            li.appendChild(dot);
+            li.appendChild(label);
+            li.addEventListener('click', function() {
+                scrollToBlock(id, li);
+            });
+            li.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    scrollToBlock(id, li);
+                }
+            });
+            nav.appendChild(li);
+        });
+    }
+
+    function syncPanelState() {
+        renderPlanCanvas();
+        renderContextNav();
+    }
+
+    function insertChipAtStackIndex(chip, index) {
+        const slots = Array.from(planStackBody.querySelectorAll('.simproba-plan-drop-slot'));
+        const slot = slots[index];
+        if (slot) {
+            slot.after(chip);
+        } else {
+            planStackBody.appendChild(chip);
+        }
+    }
+
+    function moveChipToCategoriesZone(chip) {
+        if (chip.dataset.target !== PINNED_BLOCK_ID) return;
+        planCatSlot.innerHTML = '';
+        planCatSlot.appendChild(chip);
+        if (planCatGhost) planCatGhost.classList.remove('is-visible');
+    }
+
+    function bindPlanCanvas() {
+        if (planCanvasBound) return;
+        planCanvasBound = true;
+
+        planCanvas.addEventListener('click', function(e) {
+            const chip = e.target.closest('.simproba-plan-chip');
+            if (!chip) return;
+            const navItem = panelList && panelList.querySelector(
+                '.simproba-panel-nav-item[data-target="' + chip.dataset.target + '"]'
+            );
+            scrollToBlock(chip.dataset.target, navItem);
+        });
+
+        planCanvas.addEventListener('dragstart', function(e) {
+            const chip = e.target.closest('.simproba-plan-chip');
+            if (!chip) return;
+            dragPlanChip = chip;
+            setTimeout(function() { chip.classList.add('is-dragging-chip'); }, 0);
+            e.dataTransfer.effectAllowed = 'move';
+            planCanvas.classList.add('is-plan-dragging');
+        });
+
+        planCanvas.addEventListener('dragend', function() {
+            planCanvas.querySelectorAll('.simproba-plan-drop-slot, .simproba-plan-zone').forEach(function(el) {
+                el.classList.remove('is-drop-target', 'is-drop-hover');
+            });
+            planCanvas.querySelectorAll('.simproba-plan-chip').forEach(function(c) {
+                c.classList.remove('is-dragging-chip');
+            });
+            planCanvas.classList.remove('is-plan-dragging');
+            if (dragPlanChip) {
+                commitLayoutFromCanvas(true);
+            }
+            dragPlanChip = null;
+        });
+
+        planCanvas.addEventListener('dragover', function(e) {
+            if (!dragPlanChip) return;
+            const slot = e.target.closest('.simproba-plan-drop-slot');
+            const catBody = e.target.closest(
+                '#simproba-plan-cat-slot, .simproba-plan-zone--categories, .simproba-plan-slot-empty'
+            );
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+
+            planCanvas.querySelectorAll('.simproba-plan-drop-slot, .simproba-plan-zone--categories').forEach(function(el) {
+                el.classList.remove('is-drop-hover');
+            });
+
+            if (slot) {
+                slot.classList.add('is-drop-hover');
+                const chips = Array.from(planStackBody.querySelectorAll('.simproba-plan-chip'));
+                const slots = Array.from(planStackBody.querySelectorAll('.simproba-plan-drop-slot'));
+                const idx = slots.indexOf(slot);
+                if (idx > -1) {
+                    const ref = chips[idx] || null;
+                    if (ref && dragPlanChip !== ref) {
+                        planStackBody.insertBefore(dragPlanChip, ref);
+                    } else if (!ref) {
+                        planStackBody.appendChild(dragPlanChip);
+                    }
+                }
+            } else if (catBody && dragPlanChip.dataset.target === PINNED_BLOCK_ID) {
+                e.target.closest('.simproba-plan-zone--categories').classList.add('is-drop-hover');
+                moveChipToCategoriesZone(dragPlanChip);
+            }
+        });
+
+        planCanvas.addEventListener('dragleave', function(e) {
+            const slot = e.target.closest('.simproba-plan-drop-slot');
+            if (slot) slot.classList.remove('is-drop-hover');
+        });
+
+        planCanvas.addEventListener('drop', function(e) {
+            e.preventDefault();
+            if (!dragPlanChip) return;
+
+            const slot = e.target.closest('.simproba-plan-drop-slot');
+            const catZone = e.target.closest(
+                '.simproba-plan-zone--categories, #simproba-plan-cat-slot, .simproba-plan-slot-empty'
+            );
+
+            if (slot && slot.parentElement === planStackBody) {
+                const slots = Array.from(planStackBody.querySelectorAll('.simproba-plan-drop-slot'));
+                const idx = slots.indexOf(slot);
+                insertChipAtStackIndex(dragPlanChip, idx);
+            } else if (catZone && dragPlanChip.dataset.target === PINNED_BLOCK_ID) {
+                moveChipToCategoriesZone(dragPlanChip);
+            } else if (catZone) {
+                renderPlanCanvas();
+            }
+
+            planCanvas.querySelectorAll('.is-drop-hover').forEach(function(el) {
+                el.classList.remove('is-drop-hover');
+            });
+
+            commitLayoutFromCanvas(true);
+            dragPlanChip = null;
+        });
+    }
+
+    function setBlockOrder(newOrder, persist, pinned) {
+        if (typeof pinned === 'boolean') {
+            syncCategoriesPinnedState(pinned);
+        }
+        blockOrder = normalizeBlockOrder(newOrder);
+        applyBlockOrder();
+        if (persist !== false) saveOrder();
     }
 
     function bindCollapse(block) {
         const btn = block.querySelector('.simproba-collapse-btn');
         if (!btn) return;
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', function() {
             block.classList.toggle('is-collapsed');
             syncPanelState();
         });
     }
 
-    function bindPanelClick(item) {
-        item.addEventListener('click', () => {
-            const block = document.getElementById(item.dataset.target);
-            if (!block) return;
-            block.classList.remove('is-collapsed');
-            block.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            panelList.querySelectorAll('.simproba-panel-item').forEach(i => i.classList.remove('is-active'));
-            item.classList.add('is-active');
-            syncPanelState();
-        });
-    }
-
-    function syncPanelState() {
-        const blocks = REQUIRED_BLOCK_IDS.map((id) => document.getElementById(id)).filter(Boolean);
-
-        // Reorder panel items to match blocks order
-        blocks.forEach(block => {
-            const id   = block.dataset.blockId;
-            const item = panelList.querySelector(`.simproba-panel-item[data-target="${id}"]`);
-            if (!item) return;
-            // If this is the overview block, move the divider just before it first
-            if (id === 'simproba-block-overview') {
-                const divider = panelList.querySelector('.simproba-panel-divider');
-                if (divider) panelList.appendChild(divider);
-            }
-            panelList.appendChild(item);
-        });
-
-        // Update dots
-        blocks.forEach(block => {
-            const id   = block.dataset.blockId;
-            const item = panelList.querySelector(`.simproba-panel-item[data-target="${id}"]`);
-            if (!item) return;
-            const dot = item.querySelector('.simproba-panel-dot');
-            if (!dot) return;
-            const collapsed = block.classList.contains('is-collapsed');
-            dot.classList.toggle('dot-on',  !collapsed);
-            dot.classList.toggle('dot-off',  collapsed);
-            item.style.opacity = collapsed ? '0.6' : '1';
-        });
-    }
-
     function bindBlockDrag(block) {
         block.setAttribute('draggable', 'true');
-        block.addEventListener('dragstart', e => {
+        block.addEventListener('dragstart', function(e) {
+            if (block.id === PINNED_BLOCK_ID && categoriesInTopColumn()) {
+                e.preventDefault();
+                return;
+            }
             dragSrcBlock = block;
-            setTimeout(() => block.classList.add('is-dragging'), 0);
+            setTimeout(function() { block.classList.add('is-dragging'); }, 0);
             e.dataTransfer.effectAllowed = 'move';
         });
-        block.addEventListener('dragend', () => {
+        block.addEventListener('dragend', function() {
             block.classList.remove('is-dragging');
-            blocksContainer.querySelectorAll('.simproba-block').forEach(b => b.classList.remove('drag-over'));
-            syncPanelState();
-            saveOrder();
+            const stack = getBlockStack();
+            if (stack) {
+                stack.querySelectorAll('.simproba-block').forEach(function(b) {
+                    b.classList.remove('drag-over');
+                });
+            }
+            setBlockOrder(readOrderFromStackDom(), true, categoriesInTopColumn());
+            dragSrcBlock = null;
         });
-        block.addEventListener('dragover', e => {
+        block.addEventListener('dragover', function(e) {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
             if (dragSrcBlock && dragSrcBlock !== block) {
-                blocksContainer.querySelectorAll('.simproba-block').forEach(b => b.classList.remove('drag-over'));
+                const stack = getBlockStack();
+                if (stack) {
+                    stack.querySelectorAll('.simproba-block').forEach(function(b) {
+                        b.classList.remove('drag-over');
+                    });
+                }
                 block.classList.add('drag-over');
             }
         });
-        block.addEventListener('dragleave', () => block.classList.remove('drag-over'));
-        block.addEventListener('drop', e => {
+        block.addEventListener('dragleave', function() {
+            block.classList.remove('drag-over');
+        });
+        block.addEventListener('drop', function(e) {
             e.preventDefault();
             block.classList.remove('drag-over');
             if (!dragSrcBlock || dragSrcBlock === block) return;
-            const all = Array.from(blocksContainer.querySelectorAll('.simproba-block'));
-            if (all.indexOf(dragSrcBlock) < all.indexOf(block)) block.after(dragSrcBlock);
-            else block.before(dragSrcBlock);
-            dragSrcBlock = null;
-            syncPanelState();
-            saveOrder();
-        });
-    }
-
-    function bindPanelDrag(item) {
-        item.setAttribute('draggable', 'true');
-        item.addEventListener('dragstart', () => { dragSrcPanel = item; });
-        item.addEventListener('dragend', () => {
-            panelList.querySelectorAll('.simproba-panel-item').forEach(i => i.classList.remove('drag-over-panel'));
-            dragSrcPanel = null;
-        });
-        item.addEventListener('dragover', e => {
-            e.preventDefault();
-            if (dragSrcPanel && dragSrcPanel !== item) {
-                panelList.querySelectorAll('.simproba-panel-item').forEach(i => i.classList.remove('drag-over-panel'));
-                item.classList.add('drag-over-panel');
+            const stack = getBlockStack();
+            if (!stack) return;
+            const all = Array.from(stack.querySelectorAll(':scope > .simproba-block'));
+            if (all.indexOf(dragSrcBlock) < all.indexOf(block)) {
+                block.after(dragSrcBlock);
+            } else {
+                block.before(dragSrcBlock);
             }
-        });
-        item.addEventListener('dragleave', () => item.classList.remove('drag-over-panel'));
-        item.addEventListener('drop', e => {
-            e.preventDefault();
-            item.classList.remove('drag-over-panel');
-            if (!dragSrcPanel || dragSrcPanel === item) return;
-            const items = Array.from(panelList.querySelectorAll('.simproba-panel-item'));
-            if (items.indexOf(dragSrcPanel) < items.indexOf(item)) item.after(dragSrcPanel);
-            else item.before(dragSrcPanel);
-            Array.from(panelList.querySelectorAll('.simproba-panel-item')).forEach(pi => {
-                const block = document.getElementById(pi.dataset.target);
-                if (block) blocksContainer.appendChild(block);
-            });
-            syncPanelState();
-            saveOrder();
+            dragSrcBlock = null;
+            setBlockOrder(readOrderFromStackDom());
         });
     }
 
-    REQUIRED_BLOCK_IDS.forEach((blockId) => {
+    REQUIRED_BLOCK_IDS.forEach(function(blockId) {
         const block = document.getElementById(blockId);
         if (!block) return;
         bindCollapse(block);
         bindBlockDrag(block);
     });
-    panelList.querySelectorAll('.simproba-panel-item').forEach(item => {
-        bindPanelClick(item);
-        bindPanelDrag(item);
-    });
 
-    if (typeof simprobaSavedOrder !== 'undefined' && simprobaSavedOrder.length) {
-        simprobaSavedOrder.filter(function(id) { return id !== 'simproba-block-config'; }).forEach(id => {
-            const block = document.getElementById(id);
-            if (block) blocksContainer.appendChild(block);
+    bindPlanCanvas();
+    renderPlanCanvas();
+    renderContextNav();
+
+    const planMapWrap = document.getElementById('simproba-plan-map-wrap');
+    const planMapCollapseBtn = document.getElementById('simproba-plan-map-collapse');
+    if (planMapWrap && planMapCollapseBtn) {
+        planMapCollapseBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            planMapWrap.classList.toggle('is-collapsed');
+            const collapsed = planMapWrap.classList.contains('is-collapsed');
+            planMapCollapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
         });
     }
 
-    syncPanelState();
+    window.simprobaApplyBlockLayout = function() {
+        applyBlockOrder();
+    };
 
-    if (document.getElementById('simproba-block-categories') &&
-        panelList.querySelectorAll('.simproba-panel-item[data-target]').length < REQUIRED_BLOCK_IDS.length) {
+    const hasSavedLayout = (simprobaCfg.savedOrder && simprobaCfg.savedOrder.length) ||
+        (typeof simprobaSavedOrder !== 'undefined' && simprobaSavedOrder.length);
+    if (!hasSavedLayout && REQUIRED_BLOCK_IDS.length > 0) {
         saveOrder();
     }
 });
@@ -603,10 +998,10 @@ window.addEventListener('load', function() {
     var panel     = document.getElementById('simproba-panel');
     var enableRow = document.getElementById('simproba_enable_container');
     var unsavedNotice = document.getElementById('simproba-unsaved-notice');
-    var planningBlock  = document.getElementById('simproba-block-planning');
-    var individualBlock= document.getElementById('simproba-block-individual');
 
     if (!wcTable || !catBlock || !panel) return;
+
+    var planWrap = document.getElementById('simproba-plan-map-wrap');
 
     /* ---- Wrapper principal ---- */
     var wrapper = document.createElement('div');
@@ -635,6 +1030,11 @@ window.addEventListener('load', function() {
         });
     }
 
+    /* Carte pleine largeur au-dessus du top-row (comme la page dézoomée) */
+    if (planWrap && wcTable.parentNode) {
+        wcTable.parentNode.insertBefore(planWrap, wcTable);
+    }
+
     /* Insérer avant la form-table */
     wcTable.parentNode.insertBefore(wrapper, wcTable);
 
@@ -642,16 +1042,21 @@ window.addEventListener('load', function() {
     if (enableRow) col1.appendChild(enableRow);
     if (unsavedNotice) col1.appendChild(unsavedNotice);
 
-    col2.appendChild(catBlock);
     col3.appendChild(panel);
 
     wrapper.appendChild(col1);
     wrapper.appendChild(col2);
     wrapper.appendChild(col3);
 
-    /* Planning et Individual en pleine largeur sous le wrapper */
-    if (planningBlock)   wrapper.parentNode.insertBefore(planningBlock,   wrapper.nextSibling);
-    if (individualBlock) wrapper.parentNode.insertBefore(individualBlock, planningBlock ? planningBlock.nextSibling : wrapper.nextSibling);
+  /* Stack sous le top-row — ordre appliqué par simprobaApplyBlockLayout */
+    var stack = document.getElementById('simproba-block-stack');
+    if (stack && wrapper.parentNode && stack.parentNode !== wrapper.parentNode) {
+        wrapper.parentNode.insertBefore(stack, wrapper.nextSibling);
+    }
+
+    if (typeof window.simprobaApplyBlockLayout === 'function') {
+        window.simprobaApplyBlockLayout();
+    }
 
     /* ---- Fix Select2 : écouter l'event select2:select ---- */
     if (typeof jQuery !== 'undefined') {

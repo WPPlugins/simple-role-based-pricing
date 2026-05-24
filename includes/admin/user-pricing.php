@@ -22,8 +22,8 @@ function simproba_add_custom_pricing_fields( $user ) {
                 <select name="simproba_user_price_type" id="simproba_user_price_type">
                     <option value=""><?php esc_html_e("None (Use Role Default)", "simple-role-based-pricing"); ?></option>
                     <option value="percentage" <?php selected($type, 'percentage'); ?>><?php esc_html_e("Percentage (%)", "simple-role-based-pricing"); ?></option>
-                    <option value="fixed" <?php selected($type, 'fixed'); ?>><?php esc_html_e("Fixed Amount ", "simple-role-based-pricing"); echo get_woocommerce_currency_symbol(); ?></option>
-                    <option value="fixed_price" <?php selected($type, 'fixed_price'); ?>><?php esc_html_e("Fixed Price (Final) ", "simple-role-based-pricing"); echo get_woocommerce_currency_symbol(); ?></option>
+                    <option value="fixed" <?php selected($type, 'fixed'); ?>><?php esc_html_e('Fixed Amount ', 'simple-role-based-pricing'); echo esc_html(get_woocommerce_currency_symbol()); ?></option>
+                    <option value="fixed_price" <?php selected($type, 'fixed_price'); ?>><?php esc_html_e('Fixed Price (Final) ', 'simple-role-based-pricing'); echo esc_html(get_woocommerce_currency_symbol()); ?></option>
                 </select>
             </td>
         </tr>

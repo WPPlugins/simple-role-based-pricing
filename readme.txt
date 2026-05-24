@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 7.0
 **Requires PHP**: 7.4
-**Stable Tag**: 2.3.8
+**Stable Tag**: 2.4.0
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
 - **Bulk Editing**: Adjust prices for multiple products at once.
 - **Quick Edit Support**: Set role-based prices directly from the product list.
 - **Flexible Compatibility**: Works with simple and variable WooCommerce products.
+- **Admin workspace**: Block-based settings with a draggable **Plan minimap**, collapsible sections, and per-user saved block order.
 - **Debug Logging**: Detailed logs for troubleshooting pricing issues, including category matching.
 
 ### Use Cases
@@ -46,6 +47,7 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
    - Choose whether to apply pricing to **All Products** or **Specific Categories**.
    - Set the discount type (Percentage, Fixed Amount, or Fixed Price) and value.
    - Save changes to apply the rules site-wide.
+   - Use the **Plan minimap** (right column on wide screens) to reorder blocks; order is saved automatically per user.
 2. **Category Restrictions**:
    - Select **Specific Categories** and choose the desired product categories (e.g., "storage").
    - Only products in these categories will receive the discount for the specified role.
@@ -62,6 +64,21 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.4.0 (2026-05-24) =
+* Fixed: Plan minimap stays synced with block order and persists across page reloads (single blockOrder source of truth).
+* Fixed: Reordering in the Plan updates the real block layout (including moving All Products / Specific Categories into the stack when it is not first in the plan).
+* Fixed: Block order AJAX save uses proper JSON decoding.
+* Added: Minimap-style Plan panel with draggable previews reflecting block size and collapsed state.
+* Added: Full-width page layout map above the form (wireframe like a 33% zoom of the page); contextual sidebar for role / apply-to only.
+* Added: Fractal block previews (overview table, category lists, etc.) and visible empty column slots.
+* Added: Visible empty slots (dashed areas) and stack drop zones for clearer drag targets.
+* Added: Reorder blocks by dragging chips on the layout map, not only a flat list.
+* Added: Layout map folded by default; expand when you need to reorder blocks.
+* Fixed: All Products can be moved back into the top column from the stack.
+* Added: Context sidebar lists blocks for quick jump (reorder via layout map only).
+* Changed: Top column for All Products only when explicitly dropped there; first stack position keeps the column empty.
+* Fixed: Stack-only All Products layout persists after refresh (pinned state saved even when order array unchanged).
 
 = 2.3.8 (2026-05-24) =
 * Fixed: On wide screens, Specific Categories block offset 72px below Select Role so Select2 dropdown stays visible.

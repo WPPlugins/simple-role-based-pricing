@@ -2,7 +2,7 @@
 
 /*
 Plugin Name: Simple Role Based Pricing
-Version: 2.3.8
+Version: 2.4.0
 Description: A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 Author: tlloancy
 Requires at least: 5.0
@@ -52,10 +52,19 @@ simproba_debug_log('Instance Simproba_Role_Pricing_Settings créée.');
 // AJAX — sauvegarde ordre des blocs
 add_action('wp_ajax_simproba_save_blocks_order', function() {
     check_ajax_referer('simproba_blocks_order_nonce', 'nonce');
-    if (!current_user_can('manage_woocommerce')) wp_die();
-    $order = isset($_POST['order']) ? json_decode(sanitize_text_field(wp_unslash($_POST['order'])), true) : [];
+    if (!current_user_can('manage_woocommerce')) {
+        wp_die();
+    }
+    if (!isset($_POST['order']) || !is_string($_POST['order'])) {
+        wp_die();
+    }
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON payload; block IDs sanitized after decode.
+    $raw   = wp_unslash($_POST['order']);
+    $order = json_decode($raw, true);
     if (is_array($order)) {
         update_user_meta(get_current_user_id(), 'simproba_blocks_order', array_map('sanitize_text_field', $order));
+        $pinned = (isset($_POST['pinned']) && sanitize_text_field(wp_unslash($_POST['pinned'])) === '1') ? '1' : '0';
+        update_user_meta(get_current_user_id(), 'simproba_categories_pinned', $pinned);
     }
     wp_die();
 });
@@ -128,7 +137,7 @@ function simproba_activate() {
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql);
 
-    update_option('simproba_version', '2.3.8');
+    update_option('simproba_version', '2.4.0');
     if (!get_option('simproba_installed_date')) {
         update_option('simproba_installed_date', time());
     }

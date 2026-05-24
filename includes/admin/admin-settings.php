@@ -151,15 +151,77 @@ function simproba_add_settings_page($settings) {
                     $block_order[] = $block_id;
                 }
             }
+
+            $categories_pinned = (get_user_meta($user_id, 'simproba_categories_pinned', true) === '1') ? '1' : '0';
+
+            $plan_block_labels = [];
+            foreach ($blocks as $bid => $block) {
+                $plan_block_labels[ $bid ] = $block['title'];
+            }
+            $plan_block_sizes = [
+                'simproba-block-planning'   => 'm',
+                'simproba-block-categories' => 'l',
+                'simproba-block-individual' => 's',
+                'simproba-block-overview'   => 'xl',
+            ];
             ?>
+
+            <div id="simproba-plan-map-wrap" class="simproba-plan-map-wrap is-collapsed">
+                <div class="simproba-plan-map-header">
+                    <div class="simproba-plan-map-header-left">
+                        <span class="dashicons dashicons-layout" aria-hidden="true"></span>
+                        <strong><?php esc_html_e('Page layout map', 'simple-role-based-pricing'); ?></strong>
+                        <span class="simproba-plan-map-sub"><?php esc_html_e('Drag blocks — mirrors the page below at a glance', 'simple-role-based-pricing'); ?></span>
+                    </div>
+                    <button type="button" class="simproba-collapse-btn" id="simproba-plan-map-collapse" aria-expanded="false" aria-controls="simproba-plan-map-body" aria-label="<?php esc_attr_e('Toggle layout map', 'simple-role-based-pricing'); ?>">
+                        <span class="dashicons dashicons-arrow-down-alt2"></span>
+                    </button>
+                </div>
+                <div class="simproba-plan-map-body" id="simproba-plan-map-body">
+                <div id="simproba-plan-canvas"
+                     class="simproba-plan-canvas"
+                     data-categories-pinned="<?php echo esc_attr($categories_pinned); ?>"
+                     data-block-labels="<?php echo esc_attr(wp_json_encode($plan_block_labels)); ?>"
+                     data-block-sizes="<?php echo esc_attr(wp_json_encode($plan_block_sizes)); ?>"
+                     aria-label="<?php esc_attr_e('Layout map — drag blocks between slots', 'simple-role-based-pricing'); ?>">
+                    <p class="simproba-plan-hint"><?php esc_html_e('Stack = page order. Drop All Products on the empty top column only to pin it next to Role settings.', 'simple-role-based-pricing'); ?></p>
+                    <div class="simproba-plan-fractal">
+                        <div class="simproba-plan-region simproba-plan-region--top">
+                            <div class="simproba-plan-zone simproba-plan-zone--main is-zone-fixed" data-zone="main">
+                                <span class="simproba-plan-zone-label"><?php esc_html_e('Role settings', 'simple-role-based-pricing'); ?></span>
+                                <div class="simproba-plan-fractal-inner simproba-plan-fractal-inner--form" aria-hidden="true">
+                                    <span class="row"></span><span class="row"></span><span class="row row-short"></span>
+                                </div>
+                            </div>
+                            <div class="simproba-plan-zone simproba-plan-zone--categories" data-zone="categories">
+                                <span class="simproba-plan-zone-label"><?php esc_html_e('Products / categories', 'simple-role-based-pricing'); ?></span>
+                                <div class="simproba-plan-zone-body" id="simproba-plan-cat-slot"></div>
+                                <div class="simproba-plan-slot-empty" id="simproba-plan-cat-ghost" aria-hidden="true">
+                                    <span class="simproba-plan-slot-empty-label"><?php esc_html_e('Empty column slot', 'simple-role-based-pricing'); ?></span>
+                                </div>
+                            </div>
+                            <div class="simproba-plan-zone simproba-plan-zone--sidebar is-zone-fixed" data-zone="sidebar">
+                                <span class="simproba-plan-zone-label"><?php esc_html_e('Context', 'simple-role-based-pricing'); ?></span>
+                                <div class="simproba-plan-fractal-inner simproba-plan-fractal-inner--sidebar" aria-hidden="true">
+                                    <span class="row"></span><span class="row row-short"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="simproba-plan-region simproba-plan-region--stack">
+                            <span class="simproba-plan-region-label"><?php esc_html_e('Full-width blocks (page order)', 'simple-role-based-pricing'); ?></span>
+                            <div class="simproba-plan-stack-body" id="simproba-plan-stack-body"></div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
 
             <div id="simproba-workspace">
 
-                <!-- PANNEAU PLAN -->
                 <div id="simproba-panel">
                     <div id="simproba-panel-header">
-                        <span class="dashicons dashicons-editor-ul" aria-hidden="true"></span>
-                        <?php esc_html_e('Plan', 'simple-role-based-pricing'); ?>
+                        <span class="dashicons dashicons-admin-generic" aria-hidden="true"></span>
+                        <?php esc_html_e('Context', 'simple-role-based-pricing'); ?>
                     </div>
                     <ul id="simproba-panel-list">
                         <li class="simproba-panel-info" id="simproba-panel-role">
@@ -170,17 +232,6 @@ function simproba_add_settings_page($settings) {
                             <span class="simproba-panel-info-label"><?php esc_html_e('Apply to', 'simple-role-based-pricing'); ?></span>
                             <span class="simproba-panel-info-value" id="simproba-panel-applyto-value">—</span>
                         </li>
-                        <li class="simproba-panel-divider" aria-hidden="true"></li>
-                        <?php foreach ($block_order as $block_id) :
-                            if (!isset($blocks[$block_id])) continue;
-                            if ($block_id === 'simproba-block-overview') : ?>
-                                <li class="simproba-panel-divider" aria-hidden="true"></li>
-                            <?php endif; ?>
-                            <li class="simproba-panel-item" data-target="<?php echo esc_attr($block_id); ?>">
-                                <span class="simproba-panel-dot dot-on"></span>
-                                <span class="simproba-panel-block-label"><?php echo esc_html($blocks[$block_id]['title']); ?></span>
-                            </li>
-                        <?php endforeach; ?>
                     </ul>
                 </div>
 
@@ -286,7 +337,10 @@ function simproba_add_settings_page($settings) {
                                                 <?php if ($rule && !empty($rule['categories'])) : ?>
                                                     <details>
                                                         <summary style="cursor:pointer; color:#007cba;">
-                                                            <?php printf(esc_html__('Specific Categories (%d)', 'simple-role-based-pricing'), count($rule['categories'])); ?>
+                                                            <?php
+                                                            /* translators: %d: number of product categories with a rule */
+                                                            printf(esc_html__('Specific Categories (%d)', 'simple-role-based-pricing'), count($rule['categories']));
+                                                            ?>
                                                         </summary>
                                                         <ul style="margin: 5px 0 0 15px; font-size: 0.85em; list-style: disc;">
                                                             <?php
@@ -357,9 +411,8 @@ function simproba_add_settings_page($settings) {
 
             </div><!-- #simproba-workspace -->
 
-            <?php
-            /* AJAX handler — ordre des blocs */
-            ?>
+            <div id="simproba-block-stack" class="simproba-block-stack" aria-label="<?php esc_attr_e('Role pricing blocks', 'simple-role-based-pricing'); ?>"></div>
+
             <?php
         }
 
@@ -379,9 +432,12 @@ function simproba_add_settings_page($settings) {
         // On ne supprime que si on est sûr de traiter les données
         foreach ($roles as $role => $name) {
                 $rules_field = "simproba_rules_{$role}";
-            
+                $selected_role = isset($_POST['simproba_role_selector'])
+                    ? sanitize_text_field(wp_unslash($_POST['simproba_role_selector']))
+                    : '';
+
                 // 1. On récupère le JSON envoyé par le JS
-                if (isset($_POST[$rules_field]) && $role === $_POST['simproba_role_selector']) {
+                if (isset($_POST[$rules_field]) && $role === $selected_role) {
                     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
                     $raw_data = wp_unslash($_POST[$rules_field]);
                     $data = json_decode($raw_data, true);

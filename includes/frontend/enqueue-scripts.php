@@ -11,7 +11,7 @@ function simproba_enqueue_scripts($hook) {
 
     $plugin_root = dirname(__DIR__, 2);
     $plugin_file = $plugin_root . '/simple-role-based-pricing.php';
-    $version     = '2.3.8';
+    $version     = '2.4.0';
 
     wp_enqueue_style(
         'simproba-admin',
@@ -28,7 +28,9 @@ function simproba_enqueue_scripts($hook) {
         true
     );
 
-    $saved_order = get_user_meta(get_current_user_id(), 'simproba_blocks_order', true);
+    $user_id     = get_current_user_id();
+    $saved_order = get_user_meta($user_id, 'simproba_blocks_order', true);
+    $cat_pinned  = get_user_meta($user_id, 'simproba_categories_pinned', true);
 
     wp_localize_script('simproba-admin', 'srbpL10n', [
         'enable'         => __('Enable',         'simple-role-based-pricing'),
@@ -45,8 +47,12 @@ function simproba_enqueue_scripts($hook) {
         'status_scheduled' => __('Scheduled',  'simple-role-based-pricing'),
         'status_expired'   => __('Expired',    'simple-role-based-pricing'),
     ]);
-    wp_localize_script('simproba-admin', 'simprobaNonce', wp_create_nonce('simproba_blocks_order_nonce'));
-    wp_localize_script('simproba-admin', 'simprobaSavedOrder', is_array($saved_order) ? array_values($saved_order) : []);
+
+    wp_localize_script('simproba-admin', 'simprobaAdmin', [
+        'nonce'            => wp_create_nonce('simproba_blocks_order_nonce'),
+        'savedOrder'       => is_array($saved_order) ? array_values($saved_order) : [],
+        'categoriesPinned' => ($cat_pinned === '1'),
+    ]);
 
     simproba_debug_log('Script admin.js chargé avec srbpL10n sur la page role_pricing');
 }

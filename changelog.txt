@@ -1,5 +1,20 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-05-24 - version 2.4.0
+* Fixed: Plan minimap stays synced with block order and persists across page reloads (single blockOrder source of truth).
+* Fixed: Reordering blocks in the Plan (including All Products / Specific Categories) now updates the page layout, not only the list; categories can move into the stack below when not first in the plan.
+* Fixed: Block order AJAX save uses proper JSON decoding (no sanitize_text_field on the payload).
+* Added: Minimap-style Plan panel with draggable previews reflecting block size and collapsed state.
+* Added: Full-width page layout map above the settings (zoomed-out wireframe matching the real page: role row + full-width stack); sidebar panel shows role context only.
+* Added: Fractal layout map — block-specific previews (overview table grid, categories twin lists, etc.) and empty column slots.
+* Added: Empty slot placeholders (dashed “Empty slot” in the products column when categories are in the stack; drop zones between stack blocks).
+* Added: Drag-and-drop directly on the layout map to move blocks between the products column and stack slots, with live preview while dragging.
+* Added: Page layout map collapsed by default; expand with the same toggle control as pricing blocks.
+* Fixed: Dragging All Products back into the top column slot now sticks (order read from the map, not stale positions).
+* Added: Context panel block list for scroll-to-block navigation only (reorder stays on the layout map).
+* Changed: All Products moves to the top column only when dropped on that column slot, not when it is first in the stack order (empty column slot stays visible).
+* Fixed: Unpinning All Products (stack only, same block order) now saves `pinned=0` and survives page reload (layout config via `simprobaAdmin` + `data-categories-pinned`).
+
 2026-05-24 - version 2.3.8
 * Fixed: On wide screens, Specific Categories block offset 72px below Select Role so Select2 dropdown stays visible.
 
