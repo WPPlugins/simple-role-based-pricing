@@ -192,10 +192,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
         enableContainer.innerHTML = `
             <div class="simproba-enable-row">
-                <label class="simproba-enable-label" for="simproba_enable_${role}">${srbpL10n.enable}</label>
-                <label class="toggle-switch" for="simproba_enable_${role}">
-                    <input type="checkbox" id="simproba_enable_${role}" ${settings.enable === 'yes' ? 'checked' : ''}>
-                    <span class="slider"></span>
+                <label class="simproba-enable-field">
+                    <span class="simproba-enable-label">${srbpL10n.enable}</span>
+                    <span class="toggle-switch">
+                        <input type="checkbox" id="simproba_enable_${role}" ${settings.enable === 'yes' ? 'checked' : ''}>
+                        <span class="slider"></span>
+                    </span>
                 </label>
                 <span id="simproba_rule_status" class="simproba-rule-status simproba-rule-status--inactive"></span>
             </div>
@@ -592,7 +594,7 @@ window.addEventListener('load', function() {
 
     /* Col 1 : form-table + config block */
     var col1 = document.createElement('div');
-    col1.style.cssText = 'flex:1;min-width:0;overflow:hidden;';
+    col1.style.cssText = 'flex:1;min-width:0;overflow:visible;position:relative;z-index:2;';
 
     /* Col 2 : categories */
     var col2 = document.createElement('div');

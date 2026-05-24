@@ -64,6 +64,8 @@
     background-color: #dcdcde;
     transition: .3s;
     border-radius: 34px;
+    pointer-events: none;
+    z-index: 1;
 }
 
 .toggle-switch .slider:before {
@@ -111,6 +113,8 @@
 /* Enable switch sous Select Role / Apply To */
 #simproba_enable_container {
     margin-top: 8px;
+    position: relative;
+    z-index: 20;
 }
 .simproba-enable-row {
     display: flex;
@@ -118,11 +122,25 @@
     gap: 12px;
     padding: 8px 0 4px;
 }
+.simproba-enable-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    margin: 0;
+}
+.simproba-enable-field .toggle-switch {
+    margin-left: 0;
+    flex-shrink: 0;
+}
 .simproba-enable-label {
     font-weight: 600;
     color: #1d2327;
     min-width: 220px;
     cursor: pointer;
+}
+#simproba-top-row > div:first-child {
+    overflow: visible !important;
 }
 .simproba-rule-status {
     display: inline-block;
