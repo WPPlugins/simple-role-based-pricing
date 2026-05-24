@@ -3,7 +3,7 @@
    ================================================ */
 
 /* Les sélecteurs (Correction des flèches) */
-#simproba_role_fields_container select,
+#simproba_discount_fields_container select,
 #simproba_apply_to {
     appearance: none;
     -webkit-appearance: none;
@@ -19,7 +19,7 @@
 }
 
 /* L'input Number (Plus moderne) */
-#simproba_role_fields_container input[type="number"] {
+#simproba_discount_fields_container input[type="number"] {
     height: 35px;
     border: 1px solid #8c8f94;
     border-radius: 4px;
@@ -29,7 +29,7 @@
     transition: border-color 0.1s ease-in-out;
 }
 
-#simproba_role_fields_container input[type="number"]:focus {
+#simproba_discount_fields_container input[type="number"]:focus {
     border-color: #2271b1;
     outline: 2px solid transparent;
     box-shadow: 0 0 0 1px #2271b1;
@@ -102,6 +102,47 @@
     color: #1d2327;
 }
 
+/* Enable switch sous Select Role / Apply To */
+#simproba_enable_container {
+    margin-top: 8px;
+}
+.simproba-enable-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0 4px;
+}
+.simproba-enable-label {
+    font-weight: 600;
+    color: #1d2327;
+    min-width: 220px;
+}
+.simproba-rule-status {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 12px;
+    line-height: 1.4;
+}
+.simproba-rule-status--inactive  { background: #f0f0f1; color: #646970; }
+.simproba-rule-status--active    { background: #edfaef; color: #007017; }
+.simproba-rule-status--scheduled { background: #fcf9e8; color: #9a6700; }
+.simproba-rule-status--expired   { background: #fcf0f1; color: #8a2424; }
+.simproba-unsaved-notice {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    background: #fcf9e8;
+    border-left: 4px solid #dba617;
+    border-radius: 2px;
+    font-size: 13px;
+    color: #3c434a;
+}
+.simproba-panel-block-label {
+    flex: 1;
+    min-width: 0;
+}
+
 /* Styles pour le sélecteur de catégories (Double liste) */
 #simproba_category_selector_container {
     display: flex;
@@ -144,3 +185,229 @@
     margin: 10px 0;
     cursor: pointer;
 }
+
+/* ================================================
+   WORKSPACE - NOTICE
+   ================================================ */
+#simproba-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-left: 4px solid #f0c040;
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: #3c434a;
+}
+#simproba-notice .simproba-notice-star {
+    color: #f0c040;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+#simproba-notice a {
+    color: #2271b1;
+    font-weight: 500;
+    text-decoration: none;
+    margin-left: 4px;
+}
+#simproba-notice a:hover { text-decoration: underline; }
+#simproba-notice .simproba-notice-dismiss {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #787c82;
+    font-size: 18px;
+    line-height: 1;
+    padding: 0 4px;
+    flex-shrink: 0;
+}
+#simproba-notice .simproba-notice-dismiss:hover { color: #1d2327; }
+
+/* ================================================
+   WORKSPACE LAYOUT
+   ================================================ */
+#simproba-workspace {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin-top: 24px;
+}
+
+#simproba-blocks {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* ================================================
+   BLOC INDIVIDUEL
+   ================================================ */
+.simproba-block {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.simproba-block.is-dragging {
+    opacity: 0.4;
+    box-shadow: none;
+}
+.simproba-block.drag-over {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+}
+.simproba-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #f6f7f7;
+    border-bottom: 1px solid #c3c4c7;
+    cursor: default;
+    user-select: none;
+}
+.simproba-block.is-collapsed .simproba-block-header {
+    border-bottom: none;
+}
+.simproba-block-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.simproba-block-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d2327;
+}
+.simproba-drag-handle {
+    cursor: grab;
+    color: #787c82;
+    font-size: 18px;
+    line-height: 1;
+    padding: 0 2px;
+}
+.simproba-drag-handle:active { cursor: grabbing; }
+.simproba-collapse-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #787c82;
+    font-size: 18px;
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    transition: transform 0.2s;
+}
+.simproba-block.is-collapsed .simproba-collapse-btn {
+    transform: rotate(-90deg);
+}
+.simproba-block-body {
+    padding: 16px;
+}
+.simproba-block.is-collapsed .simproba-block-body {
+    display: none;
+}
+
+/* ================================================
+   PANNEAU PLAN
+   ================================================ */
+#simproba-panel {
+    width: 190px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 32px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    overflow: hidden;
+}
+#simproba-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #f6f7f7;
+    border-bottom: 1px solid #c3c4c7;
+    font-size: 12px;
+    font-weight: 600;
+    color: #3c434a;
+}
+#simproba-panel-list {
+    padding: 4px 0;
+    list-style: none;
+    margin: 0;
+}
+.simproba-panel-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #3c434a;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background 0.1s, border-color 0.1s;
+    list-style: none;
+}
+.simproba-panel-item:hover {
+    background: #f0f0f1;
+    color: #1d2327;
+}
+.simproba-panel-item.is-active {
+    border-left-color: #2271b1;
+    color: #2271b1;
+    background: #f0f6fc;
+    font-weight: 500;
+}
+.simproba-panel-item.drag-over-panel {
+    background: #f0f6fc;
+}
+.simproba-panel-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.simproba-panel-dot.dot-on  { background: #00a32a; }
+.simproba-panel-dot.dot-off { background: #c3c4c7; }
+.simproba-panel-divider {
+    height: 1px;
+    background: #c3c4c7;
+    margin: 4px 0;
+}
+.simproba-panel-item[draggable="true"] { cursor: grab; }
+.simproba-panel-item[draggable="true"]:active { cursor: grabbing; }
+
+/* Panel info items (role + apply to) */
+.simproba-panel-info {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px;
+    font-size: 11px;
+    list-style: none;
+    border-left: 3px solid transparent;
+}
+.simproba-panel-info-label {
+    color: #787c82;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 10px;
+}
+.simproba-panel-info-value {
+    color: #1d2327;
+    font-weight: 600;
+    font-size: 12px;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+

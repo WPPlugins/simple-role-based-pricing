@@ -2,11 +2,11 @@
 
 /*
 Plugin Name: Simple Role Based Pricing
-Version: 2.2.0
+Version: 2.3.0
 Description: A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 Author: tlloancy
 Requires at least: 5.0
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -37,6 +37,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/core-functions.php';
 simproba_debug_log('Plugin Simple Role Based Pricing chargÃ©.');
 
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin/user-pricing.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/admin/notice.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/classes/RolePricingSettings.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin/admin-settings.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/frontend/display.php';
@@ -47,6 +48,17 @@ simproba_debug_log('Tous les fichiers inclus chargés.');
 
 $simproba_role_pricing_settings = Simproba_Role_Pricing_Settings::get_instance();
 simproba_debug_log('Instance Simproba_Role_Pricing_Settings créée.');
+
+// AJAX — sauvegarde ordre des blocs
+add_action('wp_ajax_simproba_save_blocks_order', function() {
+    check_ajax_referer('simproba_blocks_order_nonce', 'nonce');
+    if (!current_user_can('manage_woocommerce')) wp_die();
+    $order = isset($_POST['order']) ? json_decode(sanitize_text_field(wp_unslash($_POST['order'])), true) : [];
+    if (is_array($order)) {
+        update_user_meta(get_current_user_id(), 'simproba_blocks_order', array_map('sanitize_text_field', $order));
+    }
+    wp_die();
+});
 
 // --- CONFIGURATION DU CRON (Vérification des dates) ---
 
@@ -116,7 +128,10 @@ function simproba_activate() {
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql);
 
-    update_option('simproba_version', '2.1.0');
+    update_option('simproba_version', '2.3.0');
+    if (!get_option('simproba_installed_date')) {
+        update_option('simproba_installed_date', time());
+    }
     simproba_debug_log('Migration 2.1.0 : Table mise à jour avec la colonne rules.');
 }
 

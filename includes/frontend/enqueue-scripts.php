@@ -3,37 +3,50 @@ defined('ABSPATH') or die('No direct access!');
 
 add_action('admin_enqueue_scripts', 'simproba_enqueue_scripts');
 function simproba_enqueue_scripts($hook) {
-    // On récupère le tab de manière sécurisée
     $current_tab = filter_input(INPUT_GET, 'tab', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-    if ($hook === 'woocommerce_page_wc-settings' && $current_tab === 'role_pricing') {
-        // 1. Chargement du script
-        wp_enqueue_script(
-            'simproba-admin',
-            plugins_url('js/admin.js', dirname(__DIR__)),
-            ['jquery'],
-            '2.1.0', // Version mise à jour
-            true
-        );
-
-        // 2. AJOUT ICI : Internationalisation (Objet srbpL10n)
-        wp_localize_script('simproba-admin', 'srbpL10n', array(
-            'global'         => esc_html__('Global', 'simple-role-based-pricing'),
-            'fixed'          => esc_html__('Fixed Amount', 'simple-role-based-pricing'),
-            'percentage'     => esc_html__('Percentage', 'simple-role-based-pricing'),
-            'fixed_price'    => esc_html__('Fixed Price', 'simple-role-based-pricing'),
-            'enable'         => esc_html__('Enable', 'simple-role-based-pricing'),
-            'discount_type'  => esc_html__('Discount Type', 'simple-role-based-pricing'),
-            'discount_value' => esc_html__('Discount Value', 'simple-role-based-pricing'),
-        ));
-
-        wp_enqueue_style(
-            'simproba-admin',
-            plugins_url('css/admin.css', dirname(__DIR__)),
-            [],
-            '1.0.0'
-        );
-
-        simproba_debug_log("Script admin.js chargé avec srbpL10n sur la page role_pricing");
+    if ($hook !== 'woocommerce_page_wc-settings' || $current_tab !== 'role_pricing') {
+        return;
     }
+
+    $plugin_root = dirname(__DIR__, 2);
+    $plugin_file = $plugin_root . '/simple-role-based-pricing.php';
+    $version     = '2.3.0';
+
+    wp_enqueue_style(
+        'simproba-admin',
+        plugins_url('css/admin.css', $plugin_file),
+        [],
+        $version
+    );
+
+    wp_enqueue_script(
+        'simproba-admin',
+        plugins_url('js/admin.js', $plugin_file),
+        ['jquery'],
+        $version,
+        true
+    );
+
+    $saved_order = get_user_meta(get_current_user_id(), 'simproba_blocks_order', true);
+
+    wp_localize_script('simproba-admin', 'srbpL10n', [
+        'enable'         => __('Enable',         'simple-role-based-pricing'),
+        'discount_type'  => __('Discount type',  'simple-role-based-pricing'),
+        'discount_value' => __('Discount value', 'simple-role-based-pricing'),
+        'fixed'          => __('Fixed amount',   'simple-role-based-pricing'),
+        'percentage'     => __('Percentage',     'simple-role-based-pricing'),
+        'fixed_price'    => __('Fixed price',    'simple-role-based-pricing'),
+        'global'         => __('Global',         'simple-role-based-pricing'),
+        'unsaved_notice' => __('You have unsaved changes for this role. Save before switching or leaving.', 'simple-role-based-pricing'),
+        'unsaved_confirm'=> __('You have unsaved changes for this role. Switch anyway? Unsaved changes will be lost.', 'simple-role-based-pricing'),
+        'status_inactive'  => __('Inactive',   'simple-role-based-pricing'),
+        'status_active'    => __('Active',     'simple-role-based-pricing'),
+        'status_scheduled' => __('Scheduled',  'simple-role-based-pricing'),
+        'status_expired'   => __('Expired',    'simple-role-based-pricing'),
+    ]);
+    wp_localize_script('simproba-admin', 'simprobaNonce', wp_create_nonce('simproba_blocks_order_nonce'));
+    wp_localize_script('simproba-admin', 'simprobaSavedOrder', is_array($saved_order) ? array_values($saved_order) : []);
+
+    simproba_debug_log('Script admin.js chargé avec srbpL10n sur la page role_pricing');
 }

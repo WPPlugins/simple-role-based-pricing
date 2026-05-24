@@ -2,9 +2,9 @@
 **Contributors**: tlloancy
 **Tags**: woocommerce, role based pricing, user roles, discounts
 **Requires at least**: 5.0
-**Tested up to**: 6.9
+**Tested up to**: 7.0
 **Requires PHP**: 7.4
-**Stable Tag**: 2.2.0
+**Stable Tag**: 2.3.0
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,18 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.3.0 (2026-05-24) =
+* **Admin workspace**: New block-based settings layout with collapsible sections, drag-and-drop reordering, and a sticky “Plan” sidebar for quicker navigation.
+* **Clearer role setup**: Removed the redundant “Role configuration” block. The Enable switch now sits directly under Select Role and Apply To.
+* **Apply To–driven UI**: The main content block title follows your Apply To choice (All Products / Specific Categories). Discount type and value appear for All Products; the category picker appears for Specific Categories.
+* **Per-role Apply To**: Switching roles restores the correct Apply To value for that role.
+* **Rule status badge**: Live indicator next to Enable (Inactive, Active, Scheduled, Expired).
+* **Unsaved changes**: Warning when editing without saving; confirmation before switching roles.
+* **Review notice**: Optional WordPress.org review prompt after 30 days (dismissible).
+* **Fix**: Block order no longer corrupted after save (fixes broken admin UI after reload).
+* **Fix**: Single admin asset enqueue; settings description visible again.
+* **Compatibility**: Tested up to WordPress 7.0.
 
 = 2.2.0 (2026-05-05) = 
 * Removal of the mbstring dependency — it was limiting and causing friction during activation

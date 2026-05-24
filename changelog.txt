@@ -1,5 +1,18 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-05-24 - version 2.3.0
+* **Admin workspace**: New block-based settings layout with collapsible sections, drag-and-drop reordering, and a sticky “Plan” sidebar for quicker navigation.
+* **Clearer role setup**: Removed the redundant “Role configuration” block. The Enable switch now sits directly under Select Role and Apply To.
+* **Apply To–driven UI**: The main content block title follows your Apply To choice (All Products / Specific Categories). Discount type and value appear for All Products; the category picker appears for Specific Categories.
+* **Per-role Apply To**: Switching roles restores the correct Apply To value for that role.
+* **Rule status badge**: Live indicator next to Enable (Inactive, Active, Scheduled, Expired) based on enable state and planning dates.
+* **Unsaved changes**: Warning banner when editing without saving; confirmation before switching roles; browser prompt when leaving the page with unsaved changes.
+* **Review notice**: Optional WordPress.org review prompt after 30 days of use (dismissible).
+* **Fix**: Block order no longer corrupted after save when blocks are moved by the three-column layout (prevents missing UI and “critical elements missing” JS error).
+* **Fix**: Consolidated admin script/style enqueue into a single handler (removed duplicate enqueue).
+* **Fix**: Restored the Role Based Pricing settings description text (no longer hidden by CSS).
+* **Compatibility**: Tested up to WordPress 7.0.
+
 2026-05-05 - version 2.2.0
 * Removal of the mbstring dependency — it was limiting and causing friction during activation
 
