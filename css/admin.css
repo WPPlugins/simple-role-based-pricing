@@ -204,6 +204,10 @@
 
 .field-list li:hover { background: #f0f0f1; }
 .field-list li.selected { background: #e5f8ff; color: #0071a1; }
+.field-list li .cat-name {
+    cursor: pointer;
+    user-select: none;
+}
 
 .arrows button {
     display: block;

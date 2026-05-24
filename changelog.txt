@@ -1,5 +1,9 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-05-24 - version 2.3.4
+* **Fix**: Clicking a category name in Selected Categories now selects the row (same as Available Categories).
+* **Tweak**: Category name shows pointer cursor in selected list.
+
 2026-05-24 - version 2.3.3
 * Bump: readme version was still in 2.3.1.
 

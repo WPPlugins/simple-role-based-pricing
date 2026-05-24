@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 7.0
 **Requires PHP**: 7.4
-**Stable Tag**: 2.3.3
+**Stable Tag**: 2.3.4
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,10 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.3.4 (2026-05-24) =
+* **Fix**: Clicking a category name in Selected Categories now selects the row (same as Available Categories).
+* **Tweak**: Category name shows pointer cursor in selected list.
 
 = 2.3.3 (2026-05-24) =
 * Bump: Readme version was still in 2.3.1.

@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', function() {
     li.style.marginBottom = '5px';
 
     li.innerHTML = `
-        <span style="flex:1">${name}</span>
+        <span class="cat-name" style="flex:1">${name}</span>
         <select class="cat-type" style="height:28px">
             <option value="global" ${type === 'global' ? 'selected' : ''}>${srbpL10n.global}</option>
             <option value="fixed" ${type === 'fixed' ? 'selected' : ''}>${srbpL10n.fixed}</option>
@@ -337,8 +337,13 @@ function updateSettings(role) {
 }
 
     if (availableCategories && selectedCategories) {
+        function handleCategoryListClick(e) {
+            if (e.target.closest('select, input, button')) return;
+            const li = e.target.closest('li[data-category]');
+            if (li) li.classList.toggle('selected');
+        }
         [availableCategories, selectedCategories].forEach(list => {
-            list.addEventListener('click', e => { if (e.target.tagName === 'LI') e.target.classList.toggle('selected'); });
+            list.addEventListener('click', handleCategoryListClick);
         });
         document.querySelectorAll('.arrow-btn').forEach(btn => {
             btn.addEventListener('click', e => { e.preventDefault(); moveCategories(btn.dataset.direction); });
