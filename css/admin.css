@@ -163,6 +163,9 @@
     font-size: 13px;
     color: #3c434a;
 }
+.simproba-default-discount-hint {
+    margin: 0 0 8px;
+}
 .simproba-panel-block-label {
     flex: 1;
     min-width: 0;

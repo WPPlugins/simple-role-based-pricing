@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 7.0
 **Requires PHP**: 7.4
-**Stable Tag**: 2.3.4
+**Stable Tag**: 2.3.5
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,11 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.3.5 (2026-05-24) =
+* **Fix**: All Products discounts were not applied on the storefront (PriceCalculator now reads discount data from the `global` JSON structure).
+* **Fix**: Category rules with type Global now correctly inherit the role default discount.
+* **Fix**: Default discount type and value fields stay visible in Specific Categories mode (defines what Global means per category).
 
 = 2.3.4 (2026-05-24) =
 * **Fix**: Clicking a category name in Selected Categories now selects the row (same as Available Categories).

@@ -135,42 +135,44 @@ class Simproba_Price_Calculator {
                     $rule_data = json_decode( $rule->rules, true );
                     if ( empty( $rule_data ) ) continue;
 
+                    $global_meta = $this->parse_rule_global( $rule_data );
+
                     // Vérification Planning
-                    $start = !empty($rule_data['date_start']) ? strtotime($rule_data['date_start']) : 0;
-                    $end   = !empty($rule_data['date_end']) ? strtotime($rule_data['date_end']) : 0;
+                    $start = ! empty( $global_meta['start'] ) ? strtotime( $global_meta['start'] ) : 0;
+                    $end   = ! empty( $global_meta['end'] ) ? strtotime( $global_meta['end'] ) : 0;
                     if ( ( $start > 0 && $now < $start ) || ( $end > 0 && $now > $end ) ) {
                         continue;
                     }
 
-                    // On récupère les infos globales du JSON (car les colonnes SQL n'existent plus)
-                    $global_type  = $rule_data['discount_type'] ?? 'percentage';
-                    $global_value = (float)($rule_data['discount_value'] ?? 0);
+                    $global_type  = $global_meta['type'];
+                    $global_value = $global_meta['value'];
                     $detail_cats  = $rule_data['categories'] ?? [];
 
                     // CAS A : MATCH PAR CATÉGORIE
                     if ( ! empty( $detail_cats ) ) {
                         foreach ( $product_cats as $p_cat_id ) {
-                            $cat_id_str = (string)$p_cat_id;
-                            if ( isset( $detail_cats[$cat_id_str] ) ) {
-                                $cat_setting = $detail_cats[$cat_id_str];
-                                
-                                // Si valeur spécifique > 0
-                                if ( isset($cat_setting['value']) && (float)$cat_setting['value'] > 0 ) {
-                                    $val  = (float)$cat_setting['value'];
-                                    $type = $cat_setting['type'] ?? $global_type;
-                                    unset( $is_calculating[$product_id] );
-                                    return $this->apply_discount_logic( $regular_price, $val, $type );
-                                }
-                                
-                                // Sinon on applique la remise globale de ce rôle
-                                $applied_price = $this->apply_discount_logic( $regular_price, $global_value, $global_type );
-                                break;
+                            $cat_id_str = (string) $p_cat_id;
+                            if ( ! isset( $detail_cats[ $cat_id_str ] ) ) {
+                                continue;
+                            }
+                            $resolved = $this->resolve_category_discount(
+                                $detail_cats[ $cat_id_str ],
+                                $global_type,
+                                $global_value
+                            );
+                            if ( $resolved['value'] > 0 || $resolved['type'] === 'fixed_price' ) {
+                                unset( $is_calculating[ $product_id ] );
+                                return $this->apply_discount_logic(
+                                    $regular_price,
+                                    $resolved['value'],
+                                    $resolved['type']
+                                );
                             }
                         }
                     }
 
-                    // CAS B : GLOBAL (Si aucune catégorie n'est définie dans la règle)
-                    if ( $applied_price === null && empty($detail_cats) ) {
+                    // CAS B : ALL PRODUCTS (aucune catégorie dans la règle)
+                    if ( $applied_price === null && empty( $detail_cats ) ) {
                         $applied_price = $this->apply_discount_logic( $regular_price, $global_value, $global_type );
                     }
                 }
@@ -186,6 +188,41 @@ class Simproba_Price_Calculator {
             }
             return $product->get_regular_price();
         }
+    }
+
+    /**
+     * Lit discount / planning depuis global{} ou l'ancien format plat (rétrocompat).
+     */
+    private function parse_rule_global( $rule_data ) {
+        $global = is_array( $rule_data['global'] ?? null ) ? $rule_data['global'] : [];
+
+        return [
+            'type'  => $global['discount_type'] ?? $rule_data['discount_type'] ?? 'percentage',
+            'value' => (float) ( $global['discount_value'] ?? $rule_data['discount_value'] ?? 0 ),
+            'start' => $global['date_start'] ?? $rule_data['date_start'] ?? '',
+            'end'   => $global['date_end'] ?? $rule_data['date_end'] ?? '',
+        ];
+    }
+
+    /**
+     * Résout type/valeur pour une catégorie (option Global = remise par défaut du rôle).
+     */
+    private function resolve_category_discount( $cat_setting, $global_type, $global_value ) {
+        if ( ! is_array( $cat_setting ) ) {
+            return [ 'type' => $global_type, 'value' => $global_value ];
+        }
+
+        $type = $cat_setting['type'] ?? 'global';
+        if ( $type === 'global' ) {
+            return [ 'type' => $global_type, 'value' => $global_value ];
+        }
+
+        $val = (float) ( $cat_setting['value'] ?? 0 );
+        if ( $val <= 0 && $type !== 'fixed_price' ) {
+            return [ 'type' => $global_type, 'value' => $global_value ];
+        }
+
+        return [ 'type' => $type, 'value' => $val ];
     }
 
     /**

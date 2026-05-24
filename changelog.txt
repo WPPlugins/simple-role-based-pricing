@@ -1,5 +1,10 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-05-24 - version 2.3.5
+* **Fix**: All Products discounts were not applied on the storefront (PriceCalculator now reads discount data from the `global` JSON structure).
+* **Fix**: Category rules with type Global now correctly inherit the role default discount.
+* **Fix**: Default discount type and value fields stay visible in Specific Categories mode (defines what Global means per category).
+
 2026-05-24 - version 2.3.4
 * **Fix**: Clicking a category name in Selected Categories now selects the row (same as Available Categories).
 * **Tweak**: Category name shows pointer cursor in selected list.

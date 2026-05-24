@@ -221,6 +221,9 @@ function simproba_add_settings_page($settings) {
                                     </div>
                                 </div>
                             <?php elseif ($block_id === 'simproba-block-categories') : ?>
+                                <p id="simproba_default_discount_hint" class="description simproba-default-discount-hint" hidden>
+                                    <?php esc_html_e('Default discount for this role. Categories set to Global use these values.', 'simple-role-based-pricing'); ?>
+                                </p>
                                 <div id="simproba_discount_fields_container"></div>
                                 <div id="simproba_category_selector_container" style="display: none;">
                                     <div class="field-list" id="available-categories">

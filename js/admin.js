@@ -134,10 +134,14 @@ document.addEventListener('DOMContentLoaded', function() {
         if (panelLabel) panelLabel.textContent = label;
 
         if (discountFieldsContainer) {
-            discountFieldsContainer.style.display = isCategories ? 'none' : 'block';
+            discountFieldsContainer.style.display = 'block';
         }
         if (categorySelectorContainer) {
             categorySelectorContainer.style.display = isCategories ? 'flex' : 'none';
+        }
+        const defaultHint = document.getElementById('simproba_default_discount_hint');
+        if (defaultHint) {
+            defaultHint.hidden = !isCategories;
         }
     }
 
@@ -164,8 +168,23 @@ document.addEventListener('DOMContentLoaded', function() {
     `;
 
     li.querySelectorAll('input, select').forEach(el => {
-        el.addEventListener('change', () => updateSettings(role));
+        el.addEventListener('change', () => {
+            if (el.classList.contains('cat-type')) {
+                const valInput = li.querySelector('.cat-discount-input');
+                const isGlobal = el.value === 'global';
+                if (valInput) {
+                    valInput.disabled = isGlobal;
+                    if (isGlobal) valInput.value = 0;
+                }
+            }
+            updateSettings(role);
+        });
     });
+    const typeSelect = li.querySelector('.cat-type');
+    const valInput = li.querySelector('.cat-discount-input');
+    if (typeSelect?.value === 'global' && valInput) {
+        valInput.disabled = true;
+    }
     return li;
 }
 
