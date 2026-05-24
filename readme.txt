@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 7.0
 **Requires PHP**: 7.4
-**Stable Tag**: 2.3.5
+**Stable Tag**: 2.3.7
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,12 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.3.7 (2026-05-24) =
+* Fixed: Planning Start/End dates both visible on mobile (stacked layout, full-width datetime inputs).
+
+= 2.3.6 (2026-05-24) =
+* Fixed: Responsive layout for Apply To / Specific Categories (top row, category lists, selected category rows).
 
 = 2.3.5 (2026-05-24) =
 * **Fix**: All Products discounts were not applied on the storefront (PriceCalculator now reads discount data from the `global` JSON structure).

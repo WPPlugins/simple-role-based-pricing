@@ -171,21 +171,61 @@
     min-width: 0;
 }
 
+/* Top row : Role / Apply To + categories block + panel */
+#simproba-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    max-width: 100%;
+}
+#simproba-top-row .simproba-top-col {
+    min-width: 0;
+    max-width: 100%;
+}
+#simproba-top-row .simproba-top-col--main {
+    flex: 1 1 260px;
+    overflow: visible;
+    position: relative;
+    z-index: 2;
+}
+#simproba-top-row .simproba-top-col--categories {
+    flex: 1 1 300px;
+}
+#simproba-top-row .simproba-top-col--panel {
+    flex: 1 1 190px;
+    max-width: 100%;
+}
+#simproba-top-row table.form-table {
+    width: 100%;
+}
+#simproba-top-row table.form-table th.titledesc {
+    width: auto;
+    padding-right: 10px;
+}
+
 /* Styles pour le sélecteur de catégories (Double liste) */
 #simproba_category_selector_container {
     display: flex;
-    gap: 20px;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: stretch;
     margin-bottom: 30px;
+    max-width: 100%;
 }
 
 .field-list {
     background: #fff;
     border: 1px solid #c3c4c7;
     border-radius: 4px;
-    width: 300px;
+    flex: 1 1 220px;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
     height: 250px;
     overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .field-list h3 {
@@ -212,10 +252,188 @@
     user-select: none;
 }
 
+#simproba_category_selector_container .arrows {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 0 0 auto;
+    align-self: center;
+    gap: 8px;
+}
+
 .arrows button {
     display: block;
-    margin: 10px 0;
+    margin: 0;
     cursor: pointer;
+    min-width: 36px;
+}
+
+/* Ligne catégorie sélectionnée (type + valeur) */
+.simproba-cat-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.simproba-cat-row .cat-name {
+    flex: 1 1 100px;
+    min-width: 0;
+    word-break: break-word;
+}
+
+.simproba-cat-row .cat-type {
+    flex: 1 1 130px;
+    min-width: 0;
+    max-width: 100%;
+    height: 28px;
+}
+
+.simproba-cat-row .cat-discount-input {
+    width: 80px;
+    max-width: 100%;
+    height: 28px;
+    flex: 0 1 80px;
+}
+
+#selected-categories .field-list li.simproba-cat-row {
+    padding: 8px 12px;
+    cursor: default;
+}
+
+#selected-categories .field-list li.simproba-cat-row:hover {
+    background: #fff;
+}
+
+/* Planning — dates */
+#simproba_planning_content.simproba-planning-content {
+    padding: 15px 0;
+    display: none;
+    border-top: 1px solid #ddd;
+    max-width: 100%;
+    overflow: visible;
+}
+
+.simproba-planning-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    max-width: 100%;
+}
+
+.simproba-planning-field {
+    flex: 1 1 220px;
+    min-width: 0;
+    margin: 0;
+    max-width: 100%;
+}
+
+.simproba-planning-field label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.simproba-datetime-input {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: 35px;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    padding: 0 10px;
+    font-size: 14px;
+}
+
+/* ================================================
+   RESPONSIVE
+   ================================================ */
+@media screen and (max-width: 1200px) {
+    #simproba-top-row {
+        flex-direction: column;
+    }
+
+    #simproba-top-row .simproba-top-col--panel #simproba-panel {
+        width: 100%;
+        position: static;
+    }
+}
+
+@media screen and (max-width: 782px) {
+    .simproba-role-field {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .simproba-role-field label {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .simproba-role-field .title,
+    .simproba-enable-label {
+        width: auto;
+        min-width: 0;
+    }
+
+    #simproba_category_selector_container {
+        flex-direction: column;
+    }
+
+    #simproba_category_selector_container .arrows {
+        flex-direction: row;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .field-list {
+        flex: 1 1 100%;
+        height: 200px;
+    }
+
+    .simproba-cat-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .simproba-cat-row .cat-type,
+    .simproba-cat-row .cat-discount-input {
+        width: 100%;
+        flex: 1 1 auto;
+    }
+
+    #simproba-top-row table.form-table th.titledesc {
+        white-space: normal;
+    }
+
+    #simproba-workspace {
+        flex-direction: column;
+    }
+
+    #simproba-panel {
+        width: 100%;
+        position: static;
+    }
+
+    #simproba-block-overview .wp-list-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .simproba-planning-dates {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .simproba-planning-field {
+        flex: 1 1 100%;
+        width: 100%;
+    }
 }
 
 /* ================================================

@@ -206,15 +206,15 @@ function simproba_add_settings_page($settings) {
                                         <strong><?php esc_html_e('Discount Planning (Optional)', 'simple-role-based-pricing'); ?></strong>
                                         <span class="dashicons dashicons-arrow-down-alt2 toggle-icon"></span>
                                     </div>
-                                    <div id="simproba_planning_content" style="padding: 15px 0; display: none; border-top: 1px solid #ddd;">
-                                        <div style="display: flex; gap: 20px;">
-                                            <p>
-                                                <label><strong><?php esc_html_e('Start Date', 'simple-role-based-pricing'); ?></strong></label><br>
-                                                <input type="datetime-local" id="simproba_display_date_start" class="regular-text">
+                                    <div id="simproba_planning_content" class="simproba-planning-content">
+                                        <div class="simproba-planning-dates">
+                                            <p class="simproba-planning-field">
+                                                <label for="simproba_display_date_start"><strong><?php esc_html_e('Start Date', 'simple-role-based-pricing'); ?></strong></label>
+                                                <input type="datetime-local" id="simproba_display_date_start" class="simproba-datetime-input">
                                             </p>
-                                            <p>
-                                                <label><strong><?php esc_html_e('End Date', 'simple-role-based-pricing'); ?></strong></label><br>
-                                                <input type="datetime-local" id="simproba_display_date_end" class="regular-text">
+                                            <p class="simproba-planning-field">
+                                                <label for="simproba_display_date_end"><strong><?php esc_html_e('End Date', 'simple-role-based-pricing'); ?></strong></label>
+                                                <input type="datetime-local" id="simproba_display_date_end" class="simproba-datetime-input">
                                             </p>
                                         </div>
                                         <p class="description"><?php esc_html_e('Leave empty for permanent discount.', 'simple-role-based-pricing'); ?></p>

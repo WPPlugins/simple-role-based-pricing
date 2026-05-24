@@ -150,21 +150,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function createCategoryRow(id, name, type, val, role) {
     const li = document.createElement('li');
+    li.className = 'simproba-cat-row';
     li.dataset.category = id;
-    li.style.display = 'flex';
-    li.style.alignItems = 'center';
-    li.style.gap = '10px';
-    li.style.marginBottom = '5px';
 
     li.innerHTML = `
-        <span class="cat-name" style="flex:1">${name}</span>
-        <select class="cat-type" style="height:28px">
+        <span class="cat-name">${name}</span>
+        <select class="cat-type">
             <option value="global" ${type === 'global' ? 'selected' : ''}>${srbpL10n.global}</option>
             <option value="fixed" ${type === 'fixed' ? 'selected' : ''}>${srbpL10n.fixed}</option>
             <option value="percentage" ${type === 'percentage' ? 'selected' : ''}>${srbpL10n.percentage}</option>
             <option value="fixed_price" ${type === 'fixed_price' ? 'selected' : ''}>${srbpL10n.fixed_price}</option>
         </select>
-        <input type="number" class="cat-discount-input" value="${val}" style="width:70px; height:28px;" step="0.01">
+        <input type="number" class="cat-discount-input" value="${val}" step="0.01">
     `;
 
     li.querySelectorAll('input, select').forEach(el => {
@@ -614,28 +611,15 @@ window.addEventListener('load', function() {
     /* ---- Wrapper principal ---- */
     var wrapper = document.createElement('div');
     wrapper.id = 'simproba-top-row';
-    wrapper.style.cssText = 'display:flex;gap:20px;align-items:flex-start;margin-bottom:20px;';
 
-    /* Col 1 : form-table + config block */
     var col1 = document.createElement('div');
-    col1.style.cssText = 'flex:1;min-width:0;overflow:visible;position:relative;z-index:2;';
+    col1.className = 'simproba-top-col simproba-top-col--main';
 
-    /* Col 2 : categories */
     var col2 = document.createElement('div');
-    col2.style.cssText = 'flex:1;min-width:0;';
+    col2.className = 'simproba-top-col simproba-top-col--categories';
 
-    /* Col 3 : panel */
     var col3 = document.createElement('div');
-    col3.style.cssText = 'width:190px;flex-shrink:0;';
-
-    /* ---- Fix largeur th et select2 ---- */
-    wcTable.style.width = 'auto';
-    wcTable.querySelectorAll('th.titledesc').forEach(function(th) {
-        th.style.width = 'auto';
-        th.style.paddingRight = '10px';
-        th.style.whiteSpace = 'nowrap';
-    });
-    wcTable.querySelectorAll('td.forminp').forEach(function(td) { td.style.width = 'auto'; });
+    col3.className = 'simproba-top-col simproba-top-col--panel';
 
     /* Redimensionner via l'API Select2 + CSS sur le select natif */
     if (typeof jQuery !== 'undefined') {
