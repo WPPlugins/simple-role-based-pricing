@@ -1,5 +1,8 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-05-24 - version 2.3.8
+* Fixed: On wide screens, Specific Categories block offset 72px below Select Role so Select2 dropdown stays visible.
+
 2026-05-24 - version 2.3.7
 * Fixed: Planning Start/End dates both visible on mobile (stacked layout, full-width datetime inputs).
 

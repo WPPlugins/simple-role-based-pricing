@@ -4,7 +4,7 @@
 **Requires at least**: 5.0
 **Tested up to**: 7.0
 **Requires PHP**: 7.4
-**Stable Tag**: 2.3.7
+**Stable Tag**: 2.3.8
 **License**: GPLv2 or later
 **License URI**: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Simple Role Based Pricing is a lightweight and flexible WooCommerce plugin that 
   ```
 
 == Changelog ==
+
+= 2.3.8 (2026-05-24) =
+* Fixed: On wide screens, Specific Categories block offset 72px below Select Role so Select2 dropdown stays visible.
 
 = 2.3.7 (2026-05-24) =
 * Fixed: Planning Start/End dates both visible on mobile (stacked layout, full-width datetime inputs).

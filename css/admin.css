@@ -193,6 +193,14 @@
 #simproba-top-row .simproba-top-col--categories {
     flex: 1 1 300px;
 }
+
+/* Grand écran : bloc catégories sous le Select2 Role (dropdown au-dessus, z-index col gauche) */
+@media screen and (min-width: 1201px) {
+    #simproba-top-row .simproba-top-col--categories {
+        margin-top: 72px;
+        z-index: 1;
+    }
+}
 #simproba-top-row .simproba-top-col--panel {
     flex: 1 1 190px;
     max-width: 100%;
@@ -355,6 +363,10 @@
 @media screen and (max-width: 1200px) {
     #simproba-top-row {
         flex-direction: column;
+    }
+
+    #simproba-top-row .simproba-top-col--categories {
+        margin-top: 0;
     }
 
     #simproba-top-row .simproba-top-col--panel #simproba-panel {
