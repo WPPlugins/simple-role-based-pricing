@@ -25,6 +25,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('mainform');
     const saveButton = form ? form.querySelector('.woocommerce-save-button') : null;
     const roleSelector = document.getElementById('simproba_role_selector');
+    const urlRole = (typeof simprobaAdmin !== 'undefined' && simprobaAdmin.selectRole)
+        ? simprobaAdmin.selectRole
+        : (new URLSearchParams(window.location.search).get('simproba_role') || '');
+    if (roleSelector && urlRole && roleSelector.querySelector('option[value="' + urlRole + '"]')) {
+        roleSelector.value = urlRole;
+    }
     const applyToSelector = document.getElementById('simproba_apply_to');
     const categorySelectorContainer = document.getElementById('simproba_category_selector_container');
     const enableContainer = document.getElementById('simproba_enable_container');
@@ -401,6 +407,9 @@ applyToSelector.addEventListener('change', () => {
     });
 
     window.addEventListener('beforeunload', function(e) {
+        if (window.simprobaSkipUnload) {
+            return;
+        }
         if (isDirty) {
             e.preventDefault();
             e.returnValue = '';
@@ -409,6 +418,8 @@ applyToSelector.addEventListener('change', () => {
 
     // Init
     if (roleSelector.value) renderRoleFields(roleSelector.value);
+
+    initAiGenerator();
 
     /* ================================================
        WORKSPACE — ordre unique + Plan canvas (vue fractale)
@@ -989,6 +1000,176 @@ applyToSelector.addEventListener('change', () => {
     }
 });
 
+function initAiGenerator() {
+    const btn = document.getElementById('simproba-ai-generate');
+    const promptEl = document.getElementById('simproba-ai-prompt');
+    const list = document.getElementById('simproba-health');
+    const statusEl = document.getElementById('simproba-ai-status');
+    if (!btn || !promptEl || !list) {
+        return;
+    }
+
+    const l10n = (typeof srbpL10n !== 'undefined') ? srbpL10n : {};
+    const cfg = (typeof simprobaAdmin !== 'undefined') ? simprobaAdmin : {};
+    const ajax = (typeof ajaxurl !== 'undefined') ? ajaxurl : '';
+
+    function showStatus(msg) {
+        if (!statusEl) {
+            return;
+        }
+        statusEl.className = 'notice notice-error inline';
+        statusEl.innerHTML = '<p></p>';
+        statusEl.querySelector('p').textContent = msg;
+        statusEl.hidden = false;
+    }
+
+    function hideStatus() {
+        if (!statusEl) {
+            return;
+        }
+        statusEl.hidden = true;
+        statusEl.textContent = '';
+    }
+
+    function setState(row, state, label, detail) {
+        const stateEl = row.querySelector('.simproba-health-state');
+        const detailEl = row.querySelector('.simproba-health-detail');
+        if (stateEl) {
+            stateEl.className = 'simproba-health-state simproba-state-' + state;
+            stateEl.textContent = label;
+        }
+        if (detailEl) {
+            detailEl.textContent = detail || '';
+        }
+    }
+
+    function runCheck(check, extra) {
+        const fd = new FormData();
+        fd.append('action', 'simproba_ai_run_check');
+        fd.append('check', check);
+        fd.append('nonce', cfg.aiNonce || '');
+        if (extra) {
+            Object.keys(extra).forEach(function(key) {
+                if (extra[key] !== undefined && extra[key] !== null) {
+                    fd.append(key, extra[key]);
+                }
+            });
+        }
+        return fetch(ajax, { method: 'POST', body: fd, credentials: 'same-origin' })
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+                if (res && res.success && res.data && res.data.status) {
+                    return res.data;
+                }
+                const message = res && res.data && res.data.message
+                    ? res.data.message
+                    : (l10n.ai_server_error || 'The request failed. Try again.');
+                return { status: 'fail', detail: message };
+            })
+            .catch(function(err) {
+                return {
+                    status: 'fail',
+                    detail: (l10n.ai_server_error || 'The request failed. Try again.') + (err && err.message ? ' — ' + err.message : ''),
+                };
+            });
+    }
+
+    promptEl.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            btn.click();
+        }
+    });
+
+    btn.addEventListener('click', function() {
+        const prompt = promptEl.value.trim();
+        if (!prompt) {
+            promptEl.focus();
+            showStatus(l10n.ai_empty_prompt || 'Describe the role discount first.');
+            return;
+        }
+
+        const roleEl = document.getElementById('simproba_role_selector');
+        const currentRole = roleEl ? roleEl.value : '';
+        const labels = {
+            ok: l10n.ai_ok || 'OK',
+            fail: l10n.ai_fail || 'Failed',
+            skip: l10n.ai_skipped || 'Skipped',
+        };
+
+        hideStatus();
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        list.hidden = false;
+
+        const rows = Array.prototype.slice.call(list.querySelectorAll('li[data-check]'));
+        rows.forEach(function(row) {
+            setState(row, 'pending', '·', '');
+        });
+
+        let skipRest = false;
+        let parsedPayload = null;
+        let savedRole = '';
+
+        function next(index) {
+            if (index >= rows.length) {
+                btn.disabled = false;
+                btn.removeAttribute('aria-busy');
+                if (savedRole) {
+                    window.simprobaSkipUnload = true;
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('simproba_ai_saved', '1');
+                    url.searchParams.set('simproba_role', savedRole);
+                    window.location.assign(url.toString());
+                }
+                return;
+            }
+
+            const row = rows[index];
+            const check = row.getAttribute('data-check');
+
+            if (skipRest && (check === 'parse' || check === 'save')) {
+                setState(row, 'skip', labels.skip, '');
+                next(index + 1);
+                return;
+            }
+
+            setState(row, 'loading', l10n.ai_checking || 'Checking…', '');
+
+            const extra = {
+                prompt: prompt,
+                current_role: currentRole,
+            };
+            if (check === 'save' && parsedPayload) {
+                extra.payload = JSON.stringify(parsedPayload);
+            }
+
+            runCheck(check, extra).then(function(result) {
+                const state = labels[result.status] ? result.status : 'fail';
+                setState(row, state, labels[state], result.detail || '');
+
+                if (check === 'connector' && state === 'fail') {
+                    skipRest = true;
+                }
+                if (check === 'parse') {
+                    if (state === 'ok' && result.payload) {
+                        parsedPayload = result.payload;
+                    } else {
+                        skipRest = true;
+                    }
+                }
+                if (check === 'save' && state === 'ok' && result.role) {
+                    savedRole = result.role;
+                }
+
+                next(index + 1);
+            });
+        }
+
+        next(0);
+    });
+}
+
 /* ================================================
    LAYOUT 3 COLONNES — après rendu complet (Select2 inclus)
 ================================================ */
@@ -997,6 +1178,7 @@ window.addEventListener('load', function() {
     var catBlock  = document.getElementById('simproba-block-categories');
     var panel     = document.getElementById('simproba-panel');
     var enableRow = document.getElementById('simproba_enable_container');
+    var aiPanel   = document.getElementById('simproba-ai-panel');
     var unsavedNotice = document.getElementById('simproba-unsaved-notice');
 
     if (!wcTable || !catBlock || !panel) return;
@@ -1030,16 +1212,12 @@ window.addEventListener('load', function() {
         });
     }
 
-    /* Carte pleine largeur au-dessus du top-row (comme la page dézoomée) */
-    if (planWrap && wcTable.parentNode) {
-        wcTable.parentNode.insertBefore(planWrap, wcTable);
-    }
-
     /* Insérer avant la form-table */
     wcTable.parentNode.insertBefore(wrapper, wcTable);
 
     col1.appendChild(wcTable);
     if (enableRow) col1.appendChild(enableRow);
+    if (aiPanel) col1.appendChild(aiPanel);
     if (unsavedNotice) col1.appendChild(unsavedNotice);
 
     col3.appendChild(panel);
@@ -1052,6 +1230,14 @@ window.addEventListener('load', function() {
     var stack = document.getElementById('simproba-block-stack');
     if (stack && wrapper.parentNode && stack.parentNode !== wrapper.parentNode) {
         wrapper.parentNode.insertBefore(stack, wrapper.nextSibling);
+    }
+
+    /* Layout map last: after top-row and stack so role setup comes first */
+    if (planWrap) {
+        var after = (stack && stack.parentNode) ? stack : wrapper;
+        if (after && after.parentNode && planWrap !== after.nextSibling) {
+            after.parentNode.insertBefore(planWrap, after.nextSibling);
+        }
     }
 
     if (typeof window.simprobaApplyBlockLayout === 'function') {

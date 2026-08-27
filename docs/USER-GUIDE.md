@@ -1,6 +1,6 @@
 # User guide — Simple Role Based Pricing
 
-*Version 2.5.0*
+*Version 2.6.0*
 
 Day-to-day reference. If you understand this document, you can run wholesale, VIP, or member prices without touching PHP.
 
@@ -56,7 +56,7 @@ Do this once per role you want to price.
 
 The **Overview** table at the bottom is a read-only summary of every role: enabled or not, type, value, all products vs categories, scheduled / active / expired.
 
-You can collapse or reorder the blocks on this screen. That only changes *your* admin layout. It does not change prices.
+You can collapse or reorder the blocks on this screen. That only changes *your* admin layout. It does not change prices. The **Page layout map** sits at the **bottom** of the screen (below the form). It is optional, stays collapsed by default, and is only there if you want to rearrange blocks.
 
 ---
 
@@ -128,3 +128,34 @@ Debug logging only runs when `WP_DEBUG` is true. The file is `wp-content/uploads
 - It does not stack on top of a WooCommerce sale price.
 
 Those are separate jobs. This plugin’s job is: **this role pays this price**.
+
+---
+
+## 9. AI (WordPress 6.9+)
+
+On WordPress 6.9 or later you can drive the same role rules from an AI assistant, or from a field on the settings screen. The pricing engine does not change.
+
+**On the settings screen**
+
+**WooCommerce → Settings → Role Based Pricing**: under Enable, a text field and **Generate** save a rule from a sentence (example: “Set all subscriber products to 50% off”). Generate runs three short checks (connector, read the sentence, save). If the AI plugin is not installed, that line is only a short note with a link.
+
+**Requirements**
+
+- WordPress **6.9 or later** (Abilities API). WordPress 5.0–6.8 ignores these abilities; use the settings screen as usual.
+- The official [AI](https://wordpress.org/plugins/ai/) plugin and a connector, if you want chat-style control.
+- A user who can **manage WooCommerce** (Shop manager or Administrator).
+
+**Abilities**
+
+1. `simple-role-based-pricing/set-role-discount` — create or update a role rule (all products, or selected categories).
+2. `simple-role-based-pricing/get-role-pricing` — read existing rules (optional role slug; only rows already in the database).
+3. `simple-role-based-pricing/remove-role-discount` — delete a role rule (does not delete the WordPress role).
+
+**Example phrases** (generic — any role, type, and value work)
+
+- “Set all products for role subscriber to 50% off.”
+- “Give wholesale a fixed 10 amount off, only on the Hoodies category.”
+- “What pricing is saved for the wholesale role?”
+- “Remove the discount for role subscriber.”
+
+`set-role-discount` inputs: `role` (slug), `discount_type` (`percentage` / `fixed` / `fixed_price`), `discount_value`, optional `categories` (product_cat IDs, slugs, or names; empty = all products), optional `date_start` / `date_end`, optional `enabled` (default true).

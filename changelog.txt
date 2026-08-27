@@ -1,5 +1,11 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-08-27 - version 2.6.0
+* Added: WordPress Abilities API — set, get, and remove role discounts (WP 6.9+ / official AI plugin). No effect on older WordPress.
+* Added: Optional Generate field on the Role Based Pricing screen (connector / parse / save checks, then a rule from a sentence).
+* Changed: Page layout map now sits below the settings form so Select Role, Enable, and discount come first. Map stays collapsed by default.
+* Docs: AI section and layout-map note in English and French guides.
+
 2026-08-27 - version 2.5.0
 * Compatibility: Tested with WordPress 7.1 and WooCommerce 11.0.
 * Docs: Rewrote the WordPress.org listing and FAQ so they match the plugin (no Quick Edit / bulk edit claims).

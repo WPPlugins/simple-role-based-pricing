@@ -2,7 +2,7 @@
 
 /*
 Plugin Name: Simple Role Based Pricing
-Version: 2.5.0
+Version: 2.6.0
 Description: A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 Author: tlloancy
 Requires at least: 5.0
@@ -20,6 +20,8 @@ Requires Plugins: woocommerce
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
+
+define('SIMPROBA_VERSION', '2.6.0');
 
 // Check WooCommerce
 if ( ! in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ), true ) ) {
@@ -40,6 +42,8 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/admin/user-pricing.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin/notice.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/classes/RolePricingSettings.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin/admin-settings.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/abilities.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/ai-integration.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/frontend/display.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/frontend/enqueue-scripts.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/classes/PriceCalculator.php';
@@ -137,7 +141,7 @@ function simproba_activate() {
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql);
 
-    update_option('simproba_version', '2.5.0');
+    update_option('simproba_version', SIMPROBA_VERSION);
     if (!get_option('simproba_installed_date')) {
         update_option('simproba_installed_date', time());
     }

@@ -11,7 +11,7 @@ function simproba_enqueue_scripts($hook) {
 
     $plugin_root = dirname(__DIR__, 2);
     $plugin_file = $plugin_root . '/simple-role-based-pricing.php';
-    $version     = '2.5.0';
+    $version     = defined('SIMPROBA_VERSION') ? SIMPROBA_VERSION : '2.6.0';
 
     wp_enqueue_style(
         'simproba-admin',
@@ -46,12 +46,23 @@ function simproba_enqueue_scripts($hook) {
         'status_active'    => __('Active',     'simple-role-based-pricing'),
         'status_scheduled' => __('Scheduled',  'simple-role-based-pricing'),
         'status_expired'   => __('Expired',    'simple-role-based-pricing'),
+        'ai_generate'      => __('Generate', 'simple-role-based-pricing'),
+        'ai_empty_prompt'  => __('Describe the role discount first.', 'simple-role-based-pricing'),
+        'ai_checking'      => __('Checking…', 'simple-role-based-pricing'),
+        'ai_ok'            => __('OK', 'simple-role-based-pricing'),
+        'ai_fail'          => __('Failed', 'simple-role-based-pricing'),
+        'ai_skipped'       => __('Skipped', 'simple-role-based-pricing'),
+        'ai_server_error'  => __('The request failed. Try again.', 'simple-role-based-pricing'),
     ]);
+
+    $url_role = isset($_GET['simproba_role']) ? sanitize_key(wp_unslash($_GET['simproba_role'])) : '';
 
     wp_localize_script('simproba-admin', 'simprobaAdmin', [
         'nonce'            => wp_create_nonce('simproba_blocks_order_nonce'),
+        'aiNonce'          => wp_create_nonce('simproba_ai_generate'),
         'savedOrder'       => is_array($saved_order) ? array_values($saved_order) : [],
         'categoriesPinned' => ($cat_pinned === '1'),
+        'selectRole'       => $url_role,
     ]);
 
     simproba_debug_log('Script admin.js chargé avec srbpL10n sur la page role_pricing');

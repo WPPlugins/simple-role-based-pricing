@@ -4,7 +4,7 @@ Tags: woocommerce, Role based pricing, wholesale pricing, prices by user role, d
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,10 @@ Pricing itself is rarely that tidy. A product can sit in several categories, a u
 * Members-only prices on a few categories, with a different rate on one of them.
 * A campaign window for staff or partners, without touching product sale fields.
 * One customer who should not follow their role — set it on their user profile.
+
+= AI ready =
+
+On WordPress 6.9 or later the plugin registers three Abilities so an assistant (official [AI](https://wordpress.org/plugins/ai/) plugin + a connector) can set, read, or remove a role discount. On the same **Role Based Pricing** screen, a text field and **Generate** button do the same from a sentence when that plugin is installed. Both still require the **manage WooCommerce** capability. Older WordPress versions skip the Abilities; the settings screen stays usable without AI.
 
 A longer walkthrough ships in the plugin folder: `docs/USER-GUIDE.md` (English) and `docs/MODE-DEMPLOI.md` (French).
 
@@ -98,6 +102,10 @@ On purpose. If WooCommerce already has a sale price, the plugin leaves it. End t
 
 No. PHP 7.4+ and WooCommerce 8.0+ are enough. There is no mbstring requirement.
 
+= Can I control pricing with AI? =
+
+Yes, on WordPress 6.9 or later. Install the official AI plugin and a connector. On **WooCommerce → Settings → Role Based Pricing**, use the text field and **Generate**. A user who can **manage WooCommerce** can also ask the assistant to set, read, or remove a role discount. Without the AI plugin, the rest of the screen is unchanged.
+
 == Screenshots ==
 
 1. Role settings: enable a rule, choose all products or categories, set the discount.
@@ -105,6 +113,12 @@ No. PHP 7.4+ and WooCommerce 8.0+ are enough. There is no mbstring requirement.
 3. Overview of every role, including schedule status.
 
 == Changelog ==
+
+= 2.6.0 (2026-08-27) =
+* AI: Three Abilities (set, get, remove role discounts) for WordPress 6.9+ and the official AI plugin.
+* Admin: Optional Generate field on the Role Based Pricing screen (connector / parse / save, then a rule from a sentence).
+* Admin: Page layout map moved below the form so Select Role / Enable / discount come first.
+* Docs: User guides cover AI phrases; layout map is optional and stays collapsed.
 
 = 2.5.0 (2026-08-27) =
 * Compatibility: Tested with WordPress 7.1 and WooCommerce 11.0.
@@ -128,6 +142,9 @@ No. PHP 7.4+ and WooCommerce 8.0+ are enough. There is no mbstring requirement.
 Older patch notes (including 2.3.1–2.3.8) are in `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 2.6.0 =
+Layout map moved below the form. Optional AI field and abilities on WordPress 6.9+. Pricing engine unchanged.
 
 = 2.5.0 =
 WordPress 7.1 and WooCommerce 11.0. Listing and FAQ updated. Pricing engine unchanged.

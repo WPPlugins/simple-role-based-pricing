@@ -116,6 +116,93 @@
     position: relative;
     z-index: 20;
 }
+
+#simproba-ai-panel {
+    margin: 8px 0 4px;
+}
+#simproba-ai-panel label {
+    font-weight: 600;
+    color: #1d2327;
+}
+#simproba-ai-panel .regular-text {
+    max-width: 25em;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+#simproba-ai-panel .button {
+    vertical-align: middle;
+}
+#simproba-ai-panel .description {
+    margin: 4px 0 0;
+}
+#simproba-ai-status {
+    margin-top: 8px;
+}
+
+.simproba-health {
+    list-style: none;
+    margin: 8px 0 0;
+    max-width: 40em;
+    padding: 0;
+}
+.simproba-health li {
+    border-bottom: 1px solid #f0f0f1;
+    margin: 0;
+    padding: 8px 0;
+}
+.simproba-health li:last-child {
+    border-bottom: none;
+}
+.simproba-health-row {
+    align-items: baseline;
+    display: flex;
+    gap: 8px;
+}
+.simproba-health-label {
+    color: #1d2327;
+    flex-shrink: 0;
+}
+.simproba-health-leader {
+    border-bottom: 1px dotted #c3c4c7;
+    flex-grow: 1;
+    min-width: 24px;
+    transform: translateY(-4px);
+}
+.simproba-health-state {
+    flex-shrink: 0;
+    font-weight: 600;
+}
+.simproba-state-pending { color: #c3c4c7; }
+.simproba-state-loading { color: #2271b1; }
+.simproba-state-ok      { color: #00a32a; }
+.simproba-state-fail    { color: #d63638; }
+.simproba-state-skip    { color: #646970; font-weight: 400; }
+.simproba-state-loading::after {
+    animation: simproba-ellipsis steps(4, end) 1.2s infinite;
+    content: "";
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    white-space: nowrap;
+    width: 0;
+}
+@keyframes simproba-ellipsis {
+    to { width: 1.2em; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .simproba-state-loading::after {
+        animation: none;
+    }
+}
+.simproba-health-detail {
+    color: #646970;
+    display: block;
+    font-size: 12px;
+    margin-top: 2px;
+}
+.simproba-health-detail:empty {
+    display: none;
+}
 .simproba-enable-row {
     display: flex;
     align-items: center;
@@ -798,7 +885,7 @@
 .simproba-plan-map-wrap {
     width: 100%;
     max-width: 100%;
-    margin: 0 0 18px;
+    margin: 18px 0 0;
     box-sizing: border-box;
     background: #fff;
     border: 1px solid #c3c4c7;
@@ -806,7 +893,7 @@
     overflow: hidden;
 }
 .simproba-plan-map-wrap.is-collapsed {
-    margin-bottom: 12px;
+    margin-top: 12px;
 }
 .simproba-plan-map-header {
     display: flex;

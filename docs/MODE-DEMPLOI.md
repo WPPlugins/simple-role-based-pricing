@@ -1,6 +1,6 @@
 # Mode d’emploi — Simple Role Based Pricing
 
-*Version 2.5.0*
+*Version 2.6.0*
 
 Référence du quotidien. Si ce document est clair, vous pouvez faire tourner des prix gros, VIP ou membres sans toucher au PHP.
 
@@ -56,7 +56,7 @@ Une fois par rôle à tarifer.
 
 Le tableau **Overview** en bas résume tous les rôles : activé ou non, type, valeur, tout le catalogue ou catégories, planifié / actif / expiré.
 
-Vous pouvez replier ou réordonner les blocs de cet écran. Cela ne change que *votre* mise en page d’admin. Ça ne change pas les prix.
+Vous pouvez replier ou réordonner les blocs de cet écran. Cela ne change que *votre* mise en page d’admin. Ça ne change pas les prix. La **carte de mise en page** (Page layout map) est **en bas** de l’écran, sous le formulaire. Elle est optionnelle, reste repliée par défaut, et ne sert que si vous voulez réorganiser les blocs.
 
 ---
 
@@ -128,3 +128,34 @@ Les logs de debug ne s’écrivent que si `WP_DEBUG` est à true. Fichier : `wp-
 - Il ne se superpose pas à un prix soldé WooCommerce.
 
 Ce sont d’autres jobs. Ici le job est : **ce rôle paie ce prix**.
+
+---
+
+## 9. IA (WordPress 6.9+)
+
+À partir de WordPress 6.9, un assistant IA peut piloter les mêmes règles de rôle. Un champ sur l’écran de réglages fait la même chose. Le moteur de prix ne change pas.
+
+**Sur l’écran de réglages**
+
+**WooCommerce → Réglages → Role Based Pricing** : sous Enable, un champ texte et **Generate** enregistrent une règle à partir d’une phrase (exemple : « Set all subscriber products to 50% off »). Generate enchaîne trois contrôles (connecteur, lecture de la phrase, enregistrement). Sans le plugin AI, ce n’est qu’une courte note avec un lien.
+
+**Prérequis**
+
+- WordPress **6.9 ou plus** (Abilities API). WordPress 5.0–6.8 ignore ces abilities ; l’écran de réglages reste le seul levier.
+- Le plugin officiel [AI](https://wordpress.org/plugins/ai/) et un connecteur, pour un usage en conversation.
+- Un compte qui peut **gérer WooCommerce** (gestionnaire de boutique ou administrateur).
+
+**Abilities**
+
+1. `simple-role-based-pricing/set-role-discount` — créer ou mettre à jour une règle de rôle (tout le catalogue, ou des catégories).
+2. `simple-role-based-pricing/get-role-pricing` — lire les règles déjà enregistrées (slug de rôle optionnel ; seulement les lignes existantes en base).
+3. `simple-role-based-pricing/remove-role-discount` — supprimer une règle de rôle (ne supprime pas le rôle WordPress).
+
+**Exemples de phrases** (génériques — n’importe quel rôle, type et valeur)
+
+- « Mets tous les produits du rôle subscriber à −50 %. »
+- « Pour wholesale, retranche 10 en montant fixe, seulement sur la catégorie Hoodies. »
+- « Quel tarif est enregistré pour le rôle wholesale ? »
+- « Enlève la remise du rôle subscriber. »
+
+Entrées de `set-role-discount` : `role` (slug), `discount_type` (`percentage` / `fixed` / `fixed_price`), `discount_value`, `categories` optionnel (IDs, slugs ou noms `product_cat` ; vide = tout le catalogue), `date_start` / `date_end` optionnels, `enabled` optionnel (défaut true).
