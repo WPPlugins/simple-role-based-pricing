@@ -1,0 +1,130 @@
+# Mode d’emploi — Simple Role Based Pricing
+
+*Version 2.5.0*
+
+Référence du quotidien. Si ce document est clair, vous pouvez faire tourner des prix gros, VIP ou membres sans toucher au PHP.
+
+English version: [USER-GUIDE.md](USER-GUIDE.md)
+
+---
+
+## 1. À quoi sert le plugin ?
+
+**Simple Role Based Pricing** change le prix WooCommerce payé par un client **connecté**, selon son rôle WordPress.
+
+Le geste du jour est court :
+
+1. ouvrir **WooCommerce → Réglages → Role Based Pricing** ;
+2. choisir un rôle ;
+3. **activer** la règle ;
+4. choisir un pourcentage, un montant fixe, ou un prix final ;
+5. enregistrer.
+
+Le reste (catégories, dates, exception sur un compte) est optionnel. On n’ouvre ces blocs que lorsque le catalogue n’est pas « un tarif pour tout le rôle ».
+
+Le plugin ne crée pas de rôles. S’il vous faut un rôle `wholesale`, créez-le dans WordPress (ou un éditeur de rôles), puis tarifez-le ici.
+
+---
+
+## 2. Prérequis
+
+- **WooCommerce** 8.0 ou plus (testé jusqu’à 11.0).
+- WordPress 5.0 ou plus (testé jusqu’à 7.1).
+- PHP 7.4 ou plus.
+- Les clients qui doivent voir un prix de rôle doivent être **connectés** et avoir ce rôle.
+
+Les visiteurs non connectés voient toujours le prix catalogue (prix régulier).
+
+---
+
+## 3. Configurer un rôle (pas à pas)
+
+Une fois par rôle à tarifer.
+
+1. **WooCommerce → Réglages → Role Based Pricing**.
+2. **Select Role** — le reste de la page concerne ce rôle jusqu’à l’enregistrement.
+3. **Enable** — désactivé = le rôle est ignoré, même si des valeurs sont remplies.
+4. **Apply To**
+   - **All Products** — une remise pour tout le catalogue.
+   - **Specific Categories** — seulement les produits des catégories choisies. Chaque catégorie peut rester en **Global** (défaut du rôle) ou avoir son propre type / valeur.
+5. **Type et valeur**
+   - **Percentage** — `20` = −20 % sur le prix régulier.
+   - **Fixed amount** — on retranche ce montant dans la devise de la boutique.
+   - **Fixed price** — le client paie exactement ce montant.
+6. **Planning** (optionnel) — date/heure de début et/ou de fin. Vide = pas de calendrier, la règle tient tant que Enable est à on.
+7. **Enregistrer les modifications**.
+
+Le tableau **Overview** en bas résume tous les rôles : activé ou non, type, valeur, tout le catalogue ou catégories, planifié / actif / expiré.
+
+Vous pouvez replier ou réordonner les blocs de cet écran. Cela ne change que *votre* mise en page d’admin. Ça ne change pas les prix.
+
+---
+
+## 4. Qui paie quoi (priorité)
+
+Quand plusieurs prix pourraient s’appliquer, l’ordre est :
+
+1. **Promo WooCommerce native** sur le produit — la règle de rôle **ne se superpose pas** à un prix soldé.
+2. **Prix individuel** — défini sur le profil WordPress (voir plus bas). Il bat le rôle.
+3. **Règle de catégorie** — si Apply To = catégories et que le produit est dans une catégorie sélectionnée.
+4. **Règle « tous les produits »** du rôle — si Apply To = all products.
+5. **Prix catalogue** — invités, rôle désactivé, produit hors catégories, prix régulier vide.
+
+Produits variables : chaque **variation** est tarifée. Le produit parent garde la fourchette min–max de WooCommerce.
+
+Panier : les totaux sont recalculés à la connexion, donc un panier invité prend le prix de rôle après login.
+
+L’admin et les appels REST d’un gestionnaire de boutique gardent les prix catalogue (exports et back-office restent propres).
+
+---
+
+## 5. Un utilisateur, un prix différent de son rôle
+
+Quand un seul compte ne doit pas suivre le rôle :
+
+1. **Utilisateurs →** modifier le profil.
+2. Trouver **Simple Role Based Pricing - Individual**.
+3. Choisir un type et une valeur, ou **None (Use Role Default)** pour retirer l’exception.
+4. Mettre à jour l’utilisateur.
+
+Cette exception s’applique à tout le catalogue pour ce compte. Elle n’utilise pas le sélecteur de catégories.
+
+---
+
+## 6. Cas typiques
+
+**Gros −20 % partout**  
+Rôle `wholesale`, Enable on, Apply To = All Products, Percentage, `20`. Pas de dates.
+
+**Membres : −10 % sur une catégorie, −25 % sur une autre**  
+Apply To = Specific Categories. Sélectionner les deux. Défaut du rôle à 10 % (c’est **Global**). Sur la seconde catégorie, passer type/valeur à 25 %.
+
+**Semaine staff**  
+Enable on, renseigner les dates dans Planning. Hors fenêtre, la règle est ignorée même si Enable reste on.
+
+**Un VIP au prix fixe**  
+Laisser la règle de rôle. Sur le profil de cet utilisateur : Fixed price + le montant.
+
+---
+
+## 7. Si un prix a l’air faux
+
+- Vérifier que le client est connecté et a bien le rôle configuré (Utilisateurs → son profil).
+- Vérifier qu’**Enable** est on pour ce rôle et que vous avez cliqué **Enregistrer**.
+- Si le produit est **en promo** dans WooCommerce, la promo gagne. Terminer la promo, ou tester avec un produit non soldé.
+- Si Apply To = catégories, le produit doit être dans une catégorie sélectionnée (les variations héritent des catégories du parent).
+- Si des dates de Planning sont saisies, regarder le statut dans Overview : Scheduled / Active / Expired.
+- Si une exception individuelle est posée sur l’utilisateur, elle bat le rôle — la vider pour tester la règle de rôle.
+
+Les logs de debug ne s’écrivent que si `WP_DEBUG` est à true. Fichier : `wp-content/uploads/simple-role-based-pricing/simproba-debug.log`. Laisser le debug éteint en production sauf diagnostic.
+
+---
+
+## 8. Ce que ce plugin ne fait pas
+
+- Il ne cache pas les prix ni le bouton Ajouter au panier (mode catalogue).
+- Il ne crée pas de rôles.
+- Il ne modifie pas les prix depuis la liste produits (pas de Quick Edit / édition groupée).
+- Il ne se superpose pas à un prix soldé WooCommerce.
+
+Ce sont d’autres jobs. Ici le job est : **ce rôle paie ce prix**.

@@ -1,5 +1,10 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-08-27 - version 2.5.0
+* Compatibility: Tested with WordPress 7.1 and WooCommerce 11.0.
+* Docs: Rewrote the WordPress.org listing and FAQ so they match the plugin (no Quick Edit / bulk edit claims).
+* Docs: Added English user guide and French mode d'emploi in docs/.
+
 2026-05-24 - version 2.4.0
 * Fixed: Plan minimap stays synced with block order and persists across page reloads (single blockOrder source of truth).
 * Fixed: Reordering blocks in the Plan (including All Products / Specific Categories) now updates the page layout, not only the list; categories can move into the stack below when not first in the plan.

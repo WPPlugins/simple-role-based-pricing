@@ -2,18 +2,18 @@
 
 /*
 Plugin Name: Simple Role Based Pricing
-Version: 2.4.0
+Version: 2.5.0
 Description: A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 Author: tlloancy
 Requires at least: 5.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: simple-role-based-pricing
 Domain Path: /languages
 WC requires at least: 8.0
-WC tested up to: 10.7
+WC tested up to: 11.0
 Requires Plugins: woocommerce
 */
 
@@ -137,7 +137,7 @@ function simproba_activate() {
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql);
 
-    update_option('simproba_version', '2.4.0');
+    update_option('simproba_version', '2.5.0');
     if (!get_option('simproba_installed_date')) {
         update_option('simproba_installed_date', time());
     }
