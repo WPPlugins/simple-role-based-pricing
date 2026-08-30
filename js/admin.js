@@ -43,6 +43,8 @@ document.addEventListener('DOMContentLoaded', function() {
         'simproba-block-planning',
         'simproba-block-individual',
         'simproba-block-overview',
+        'simproba-block-ai',
+        'simproba-block-layout',
     ];
 
     let currentEditingRole = roleSelector.value;
@@ -135,8 +137,8 @@ document.addEventListener('DOMContentLoaded', function() {
             if (titleEl) titleEl.textContent = label;
         }
 
-        const panelItem = document.querySelector('.simproba-panel-item[data-target="simproba-block-categories"]');
-        const panelLabel = panelItem ? panelItem.querySelector('.simproba-panel-block-label') : null;
+        const panelItem = document.querySelector('.simproba-panel-nav-item[data-target="simproba-block-categories"]');
+        const panelLabel = panelItem ? panelItem.querySelector('.simproba-panel-nav-label') : null;
         if (panelLabel) panelLabel.textContent = label;
 
         if (discountFieldsContainer) {
@@ -915,6 +917,9 @@ applyToSelector.addEventListener('change', () => {
     function bindBlockDrag(block) {
         block.setAttribute('draggable', 'true');
         block.addEventListener('dragstart', function(e) {
+            if (e.target.closest && e.target.closest('#simproba-plan-canvas, .simproba-plan-chip, .simproba-plan-map-wrap')) {
+                return;
+            }
             if (block.id === PINNED_BLOCK_ID && categoriesInTopColumn()) {
                 e.preventDefault();
                 return;
@@ -925,6 +930,9 @@ applyToSelector.addEventListener('change', () => {
         });
         block.addEventListener('dragend', function() {
             block.classList.remove('is-dragging');
+            if (dragSrcBlock !== block) {
+                return;
+            }
             const stack = getBlockStack();
             if (stack) {
                 stack.querySelectorAll('.simproba-block').forEach(function(b) {
@@ -977,17 +985,7 @@ applyToSelector.addEventListener('change', () => {
     bindPlanCanvas();
     renderPlanCanvas();
     renderContextNav();
-
-    const planMapWrap = document.getElementById('simproba-plan-map-wrap');
-    const planMapCollapseBtn = document.getElementById('simproba-plan-map-collapse');
-    if (planMapWrap && planMapCollapseBtn) {
-        planMapCollapseBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            planMapWrap.classList.toggle('is-collapsed');
-            const collapsed = planMapWrap.classList.contains('is-collapsed');
-            planMapCollapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        });
-    }
+    updateApplyToBlockUI();
 
     window.simprobaApplyBlockLayout = function() {
         applyBlockOrder();
@@ -1178,12 +1176,9 @@ window.addEventListener('load', function() {
     var catBlock  = document.getElementById('simproba-block-categories');
     var panel     = document.getElementById('simproba-panel');
     var enableRow = document.getElementById('simproba_enable_container');
-    var aiPanel   = document.getElementById('simproba-ai-panel');
     var unsavedNotice = document.getElementById('simproba-unsaved-notice');
 
     if (!wcTable || !catBlock || !panel) return;
-
-    var planWrap = document.getElementById('simproba-plan-map-wrap');
 
     /* ---- Wrapper principal ---- */
     var wrapper = document.createElement('div');
@@ -1217,7 +1212,6 @@ window.addEventListener('load', function() {
 
     col1.appendChild(wcTable);
     if (enableRow) col1.appendChild(enableRow);
-    if (aiPanel) col1.appendChild(aiPanel);
     if (unsavedNotice) col1.appendChild(unsavedNotice);
 
     col3.appendChild(panel);
@@ -1230,14 +1224,6 @@ window.addEventListener('load', function() {
     var stack = document.getElementById('simproba-block-stack');
     if (stack && wrapper.parentNode && stack.parentNode !== wrapper.parentNode) {
         wrapper.parentNode.insertBefore(stack, wrapper.nextSibling);
-    }
-
-    /* Layout map last: after top-row and stack so role setup comes first */
-    if (planWrap) {
-        var after = (stack && stack.parentNode) ? stack : wrapper;
-        if (after && after.parentNode && planWrap !== after.nextSibling) {
-            after.parentNode.insertBefore(planWrap, after.nextSibling);
-        }
     }
 
     if (typeof window.simprobaApplyBlockLayout === 'function') {

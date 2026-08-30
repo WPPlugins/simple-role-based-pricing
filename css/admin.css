@@ -118,7 +118,10 @@
 }
 
 #simproba-ai-panel {
-    margin: 8px 0 4px;
+    margin: 0;
+}
+#simproba-block-ai .simproba-block-body {
+    padding-top: 12px;
 }
 #simproba-ai-panel label {
     font-weight: 600;
@@ -881,16 +884,19 @@
     cursor: copy;
 }
 
-/* Plan — carte pleine largeur (vue page dézoomée), repliée par défaut */
+/* Plan — carte dans le bloc Page layout map (même chrome que les autres blocs) */
 .simproba-plan-map-wrap {
     width: 100%;
     max-width: 100%;
-    margin: 18px 0 0;
+    margin: 0;
     box-sizing: border-box;
-    background: #fff;
-    border: 1px solid #c3c4c7;
-    border-radius: 4px;
-    overflow: hidden;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+}
+#simproba-block-layout .simproba-block-body {
+    padding: 12px;
 }
 .simproba-plan-map-wrap.is-collapsed {
     margin-top: 12px;
@@ -933,7 +939,7 @@
     transform: rotate(-90deg);
 }
 .simproba-plan-map-body {
-    padding: 10px 12px 12px;
+    padding: 0;
 }
 .simproba-plan-map-wrap.is-collapsed .simproba-plan-map-body {
     display: none;

@@ -4,7 +4,7 @@ Tags: woocommerce, Role based pricing, wholesale pricing, prices by user role, d
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.6.0
+Stable tag: 2.6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -104,7 +104,7 @@ No. PHP 7.4+ and WooCommerce 8.0+ are enough. There is no mbstring requirement.
 
 = Can I control pricing with AI? =
 
-Yes, on WordPress 6.9 or later. Install the official AI plugin and a connector. On **WooCommerce → Settings → Role Based Pricing**, use the text field and **Generate**. A user who can **manage WooCommerce** can also ask the assistant to set, read, or remove a role discount. Without the AI plugin, the rest of the screen is unchanged.
+Yes, on WordPress 6.9 or later. Install the official AI plugin and a connector. On **WooCommerce → Settings → Role Based Pricing**, below Overview, use the text field and **Generate** (also listed in Context). A user who can **manage WooCommerce** can also ask the assistant to set, read, or remove a role discount. Without the AI plugin, the rest of the screen is unchanged.
 
 == Screenshots ==
 
@@ -113,6 +113,9 @@ Yes, on WordPress 6.9 or later. Install the official AI plugin and a connector. 
 3. Overview of every role, including schedule status.
 
 == Changelog ==
+
+= 2.6.1 (2026-08-30) =
+* Admin: Generate and the layout map are stack blocks below Overview. Context lists both so you can jump to them.
 
 = 2.6.0 (2026-08-27) =
 * AI: Three Abilities (set, get, remove role discounts) for WordPress 6.9+ and the official AI plugin.
@@ -142,6 +145,9 @@ Yes, on WordPress 6.9 or later. Install the official AI plugin and a connector. 
 Older patch notes (including 2.3.1–2.3.8) are in `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 2.6.1 =
+Generate and the layout map sit below Overview; Context lists them. Pricing engine unchanged.
 
 = 2.6.0 =
 Layout map moved below the form. Optional AI field and abilities on WordPress 6.9+. Pricing engine unchanged.

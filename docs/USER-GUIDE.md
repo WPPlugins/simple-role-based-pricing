@@ -1,6 +1,6 @@
 # User guide — Simple Role Based Pricing
 
-*Version 2.6.0*
+*Version 2.6.1*
 
 Day-to-day reference. If you understand this document, you can run wholesale, VIP, or member prices without touching PHP.
 
@@ -56,7 +56,7 @@ Do this once per role you want to price.
 
 The **Overview** table at the bottom is a read-only summary of every role: enabled or not, type, value, all products vs categories, scheduled / active / expired.
 
-You can collapse or reorder the blocks on this screen. That only changes *your* admin layout. It does not change prices. The **Page layout map** sits at the **bottom** of the screen (below the form). It is optional, stays collapsed by default, and is only there if you want to rearrange blocks.
+You can collapse or reorder the blocks on this screen. That only changes *your* admin layout. It does not change prices. **Generate with AI** sits under Overview; the **Page layout map** is last (collapsed by default). Both are listed in the Context panel so you can jump to them.
 
 ---
 
@@ -137,7 +137,7 @@ On WordPress 6.9 or later you can drive the same role rules from an AI assistant
 
 **On the settings screen**
 
-**WooCommerce → Settings → Role Based Pricing**: under Enable, a text field and **Generate** save a rule from a sentence (example: “Set all subscriber products to 50% off”). Generate runs three short checks (connector, read the sentence, save). If the AI plugin is not installed, that line is only a short note with a link.
+**WooCommerce → Settings → Role Based Pricing**: below Overview, the **Generate with AI** block (also listed in the Context panel) has a text field and **Generate** that save a rule from a sentence (example: “Set all subscriber products to 50% off”). Generate runs three short checks (connector, read the sentence, save). If the AI plugin is not installed, that line is only a short note with a link.
 
 **Requirements**
 

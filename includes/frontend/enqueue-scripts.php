@@ -11,7 +11,7 @@ function simproba_enqueue_scripts($hook) {
 
     $plugin_root = dirname(__DIR__, 2);
     $plugin_file = $plugin_root . '/simple-role-based-pricing.php';
-    $version     = defined('SIMPROBA_VERSION') ? SIMPROBA_VERSION : '2.6.0';
+    $version     = defined('SIMPROBA_VERSION') ? SIMPROBA_VERSION : '2.6.1';
 
     wp_enqueue_style(
         'simproba-admin',

@@ -1,5 +1,8 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-08-30 - version 2.6.1
+* Changed: Generate and the page layout map are stack blocks below Overview. Context nav lists both.
+
 2026-08-27 - version 2.6.0
 * Added: WordPress Abilities API — set, get, and remove role discounts (WP 6.9+ / official AI plugin). No effect on older WordPress.
 * Added: Optional Generate field on the Role Based Pricing screen (connector / parse / save checks, then a rule from a sentence).

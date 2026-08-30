@@ -1,6 +1,6 @@
 # Mode d’emploi — Simple Role Based Pricing
 
-*Version 2.6.0*
+*Version 2.6.1*
 
 Référence du quotidien. Si ce document est clair, vous pouvez faire tourner des prix gros, VIP ou membres sans toucher au PHP.
 
@@ -56,7 +56,7 @@ Une fois par rôle à tarifer.
 
 Le tableau **Overview** en bas résume tous les rôles : activé ou non, type, valeur, tout le catalogue ou catégories, planifié / actif / expiré.
 
-Vous pouvez replier ou réordonner les blocs de cet écran. Cela ne change que *votre* mise en page d’admin. Ça ne change pas les prix. La **carte de mise en page** (Page layout map) est **en bas** de l’écran, sous le formulaire. Elle est optionnelle, reste repliée par défaut, et ne sert que si vous voulez réorganiser les blocs.
+Vous pouvez replier ou réordonner les blocs de cet écran. Cela ne change que *votre* mise en page d’admin. Ça ne change pas les prix. **Generate with AI** est sous Overview ; la **carte de mise en page** (Page layout map) est le dernier bloc (repliée par défaut). Les deux figurent dans le panneau Context pour y aller d’un clic.
 
 ---
 
@@ -137,7 +137,7 @@ Ce sont d’autres jobs. Ici le job est : **ce rôle paie ce prix**.
 
 **Sur l’écran de réglages**
 
-**WooCommerce → Réglages → Role Based Pricing** : sous Enable, un champ texte et **Generate** enregistrent une règle à partir d’une phrase (exemple : « Set all subscriber products to 50% off »). Generate enchaîne trois contrôles (connecteur, lecture de la phrase, enregistrement). Sans le plugin AI, ce n’est qu’une courte note avec un lien.
+**WooCommerce → Réglages → Role Based Pricing** : sous Overview, le bloc **Generate with AI** (aussi dans le panneau Context) propose un champ texte et **Generate** qui enregistrent une règle à partir d’une phrase (exemple : « Set all subscriber products to 50% off »). Generate enchaîne trois contrôles (connecteur, lecture de la phrase, enregistrement). Sans le plugin AI, ce n’est qu’une courte note avec un lien.
 
 **Prérequis**
 
