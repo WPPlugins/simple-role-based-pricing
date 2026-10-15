@@ -2,7 +2,7 @@
 
 /*
 Plugin Name: Simple Role Based Pricing
-Version: 2.6.1
+Version: 2.6.2
 Description: A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 Author: tlloancy
 Requires at least: 5.0
@@ -21,12 +21,17 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
 
-define('SIMPROBA_VERSION', '2.6.1');
+define('SIMPROBA_VERSION', '2.6.2');
 
-// Check WooCommerce
-if ( ! in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ), true ) ) {
+// Check WooCommerce (single site and network-activated)
+$simproba_active_plugins = (array) get_option( 'active_plugins', array() );
+if ( is_multisite() ) {
+    $simproba_active_plugins = array_merge( $simproba_active_plugins, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+}
+if ( ! in_array( 'woocommerce/woocommerce.php', $simproba_active_plugins, true ) ) {
     return;
 }
+unset( $simproba_active_plugins );
 
 // === HPOS COMPATIBILITY (obligatoire) ===
 add_action( 'before_woocommerce_init', function() {
@@ -36,22 +41,14 @@ add_action( 'before_woocommerce_init', function() {
 });
 
 require_once plugin_dir_path(__FILE__) . 'includes/core-functions.php';
-simproba_debug_log('Plugin Simple Role Based Pricing chargÃ©.');
-
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin/user-pricing.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin/notice.php';
-require_once plugin_dir_path( __FILE__ ) . 'includes/classes/RolePricingSettings.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin/admin-settings.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/abilities.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/ai-integration.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/frontend/display.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/frontend/enqueue-scripts.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/classes/PriceCalculator.php';
-
-simproba_debug_log('Tous les fichiers inclus chargés.');
-
-$simproba_role_pricing_settings = Simproba_Role_Pricing_Settings::get_instance();
-simproba_debug_log('Instance Simproba_Role_Pricing_Settings créée.');
 
 // AJAX — sauvegarde ordre des blocs
 add_action('wp_ajax_simproba_save_blocks_order', function() {
@@ -73,66 +70,20 @@ add_action('wp_ajax_simproba_save_blocks_order', function() {
     wp_die();
 });
 
-// --- CONFIGURATION DU CRON (Vérification des dates) ---
-
-// Planification au chargement si elle n'existe pas
-if ( ! wp_next_scheduled( 'simproba_check_discounts_event' ) ) {
-    wp_schedule_event( time(), 'hourly', 'simproba_check_discounts_event' );
-}
-
-// Action liée au CRON
-add_action( 'simproba_check_discounts_event', 'simproba_process_date_discounts' );
-
-function simproba_process_date_discounts() {
-    global $wpdb;
-    $table_name = esc_sql($wpdb->prefix . 'simproba_settings');
-    $now = current_time( 'timestamp' );
-
-    // On récupère toutes les règles JSON de la table simproba_settings
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-    $results = $wpdb->get_results( "SELECT role, rules FROM $table_name" );
-
-    if ( $results ) {
-        foreach ( $results as $row ) {
-            $rules = json_decode( $row->rules, true );
-            
-            // On vérifie si des dates sont définies dans le JSON
-            if ( ! empty( $rules['date_start'] ) || ! empty( $rules['date_end'] ) ) {
-                $start_ts = ! empty( $rules['date_start'] ) ? strtotime( $rules['date_start'] ) : 0;
-                $end_ts   = ! empty( $rules['date_end'] ) ? strtotime( $rules['date_end'] . ' 23:59:59' ) : PHP_INT_MAX;
-
-                // On bascule la colonne 'enable' selon la date
-                $new_status = ( $now >= $start_ts && $now <= $end_ts ) ? 'yes' : 'no';
-                
-                $wpdb->update( 
-                    $table_name, 
-                    array( 'enable' => $new_status ), 
-                    array( 'role' => $row->role ) 
-                );
-            }
-        }
-    }
-}
-
-register_deactivation_hook(__FILE__, 'simproba_deactivate');
-
-function simproba_deactivate() {
-    wp_clear_scheduled_hook('simproba_check_discounts_event');
-    simproba_debug_log('CRON de planification supprimé à la désactivation.');
-}
-
-register_activation_hook(__FILE__, 'simproba_activate');
-function simproba_activate() {
+/**
+ * Create or update the settings table (dbDelta is idempotent).
+ */
+function simproba_install_table() {
     global $wpdb;
     $table_name = $wpdb->prefix . 'simproba_settings';
     $charset_collate = $wpdb->get_charset_collate();
 
-    // Nouveau schéma v2.1.0 : Tout passe par la colonne rules (JSON)
+    // Schéma v2.1.0 : tout passe par la colonne rules (JSON)
     $sql = "CREATE TABLE $table_name (
         id INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
         role VARCHAR(50) NOT NULL,
         enable VARCHAR(3) DEFAULT 'no',
-        rules LONGTEXT NOT NULL, 
+        rules LONGTEXT NOT NULL,
         post_type VARCHAR(20) NOT NULL DEFAULT 'product',
         PRIMARY KEY  (id),
         UNIQUE KEY unique_role_post_type (role, post_type)
@@ -140,21 +91,74 @@ function simproba_activate() {
 
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql);
+}
+
+/**
+ * Remove the debug log folder that versions before 2.6.2 created in the uploads
+ * directory (it was readable from the web).
+ */
+function simproba_remove_legacy_log_dir() {
+    $dirs = array( WP_CONTENT_DIR . '/uploads/simple-role-based-pricing' );
+    $upload = wp_upload_dir( null, false );
+    if ( ! empty( $upload['basedir'] ) ) {
+        $dirs[] = trailingslashit( $upload['basedir'] ) . 'simple-role-based-pricing';
+    }
+
+    foreach ( array_unique( $dirs ) as $dir ) {
+        if ( ! is_dir( $dir ) ) {
+            continue;
+        }
+        wp_delete_file( $dir . '/simproba-debug.log' );
+        wp_delete_file( $dir . '/index.php' );
+
+        global $wp_filesystem;
+        if ( empty( $wp_filesystem ) ) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            WP_Filesystem();
+        }
+        if ( $wp_filesystem && $wp_filesystem->is_dir( $dir ) ) {
+            $wp_filesystem->rmdir( $dir ); // Not recursive: left alone if something else is in there.
+        }
+    }
+}
+
+/**
+ * Run once after an update (activation hooks do not fire on updates).
+ */
+function simproba_maybe_upgrade() {
+    if ( get_option( 'simproba_version' ) === SIMPROBA_VERSION ) {
+        return;
+    }
+
+    simproba_install_table();
+
+    // 2.6.2: the hourly "dates" cron is gone (the price engine checks dates itself).
+    wp_clear_scheduled_hook( 'simproba_check_discounts_event' );
+    simproba_remove_legacy_log_dir();
+    simproba_flush_rules_cache();
+
+    update_option( 'simproba_version', SIMPROBA_VERSION );
+    if ( ! get_option( 'simproba_installed_date' ) ) {
+        update_option( 'simproba_installed_date', time() );
+    }
+}
+add_action( 'plugins_loaded', 'simproba_maybe_upgrade', 5 );
+
+register_deactivation_hook(__FILE__, 'simproba_deactivate');
+
+function simproba_deactivate() {
+    wp_clear_scheduled_hook('simproba_check_discounts_event');
+}
+
+register_activation_hook(__FILE__, 'simproba_activate');
+function simproba_activate() {
+    simproba_install_table();
 
     update_option('simproba_version', SIMPROBA_VERSION);
     if (!get_option('simproba_installed_date')) {
         update_option('simproba_installed_date', time());
     }
-    simproba_debug_log('Migration 2.1.0 : Table mise à jour avec la colonne rules.');
 }
-
-add_filter('woocommerce_show_admin_notice', function($show, $notice_type) {
-    if ($notice_type === 'update') {
-        simproba_debug_log('Notification de mise à jour WooCommerce désactivée.');
-        return false;
-    }
-    return $show;
-}, 10, 2);
 
 add_filter('woocommerce_cart_needs_payment', function($needs_payment, $cart) {
     if ($cart->get_total('edit') == 0) {

@@ -1,5 +1,17 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-10-15 - version 2.6.2
+* Performance: one shared Simproba_Price_Calculator instance (display.php created a new one per price, re-registering every hook) and rules read once per request, flushed after any write.
+* Security: category settings are rebuilt server-side (term ID, whitelisted type, numeric value); admin.js builds category rows and the Enable / discount fields with DOM nodes instead of innerHTML (stored XSS).
+* Fix: discount type whitelist and numeric value on the settings screen, the user profile and the Abilities; a percentage is capped at 100; apply_discount_logic never returns a negative price. A negative value stored by an earlier version still raises the price, as before.
+* Fix: unchecking Enable saves the rule with enable = no instead of deleting the row.
+* Fix: a date-only end date includes its last day (engine and Overview status).
+* Fix: debug log uses error_log() when WP_DEBUG and WP_DEBUG_LOG are on; the public uploads/simple-role-based-pricing folder is removed on update. Messages without arguments are no longer passed through vsprintf.
+* Removed: filter hiding WooCommerce's "update" admin notice; hourly simproba_check_discounts_event cron (it read dates at the wrong JSON level and re-enabled disabled rules); unused Simproba_Role_Pricing_Settings class; load-time debug messages.
+* Added: simproba_maybe_upgrade() (runs when the stored version differs, calls dbDelta and clears the old cron); uninstall.php; multisite-aware WooCommerce check.
+* Tweak: Generate prompt capped at 500 characters; dismiss-notice AJAX checks manage_woocommerce.
+* Tweak: Plugin Check warnings cleared: ai-integration.php reads $_POST inside the dispatcher that calls check_ajax_referer(); read-only $_GET flags and queries on the plugin's own table carry justified phpcs:ignore annotations; the active_plugins filter is no longer invoked.
+
 2026-08-30 - version 2.6.1
 * Changed: Generate and the page layout map are stack blocks below Overview. Context nav lists both.
 

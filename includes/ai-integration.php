@@ -44,10 +44,14 @@ function simproba_ajax_ai_run_check() {
             wp_send_json_success(simproba_ai_check_connector());
             break;
         case 'parse':
-            wp_send_json_success(simproba_ai_check_parse());
+            $prompt       = isset($_POST['prompt']) ? sanitize_textarea_field(wp_unslash($_POST['prompt'])) : '';
+            $current_role = isset($_POST['current_role']) ? sanitize_key(wp_unslash($_POST['current_role'])) : '';
+            wp_send_json_success(simproba_ai_check_parse($prompt, $current_role));
             break;
         case 'save':
-            wp_send_json_success(simproba_ai_check_save());
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded, then validated by simproba_ability_set_role_discount().
+            $raw_payload = isset($_POST['payload']) ? wp_unslash($_POST['payload']) : '';
+            wp_send_json_success(simproba_ai_check_save($raw_payload));
             break;
         default:
             wp_send_json_error(array(
@@ -91,9 +95,11 @@ function simproba_ai_check_connector() {
 /**
  * Step 2: prompt → JSON {role, discount_type, discount_value, ...}.
  *
+ * @param string $prompt       Sanitised sentence typed by the manager.
+ * @param string $current_role Role slug selected on the screen (fallback).
  * @return array
  */
-function simproba_ai_check_parse() {
+function simproba_ai_check_parse($prompt, $current_role) {
     if (!function_exists('wp_ai_client_prompt')) {
         return array(
             'status' => 'fail',
@@ -101,7 +107,8 @@ function simproba_ai_check_parse() {
         );
     }
 
-    $prompt = isset($_POST['prompt']) ? sanitize_textarea_field(wp_unslash($_POST['prompt'])) : '';
+    // A rule sentence is short: cap it to keep provider cost and prompt size bounded.
+    $prompt = function_exists('mb_substr') ? mb_substr($prompt, 0, 500) : substr($prompt, 0, 500);
     if ($prompt === '') {
         return array(
             'status' => 'fail',
@@ -109,8 +116,7 @@ function simproba_ai_check_parse() {
         );
     }
 
-    $current_role = isset($_POST['current_role']) ? sanitize_key(wp_unslash($_POST['current_role'])) : '';
-    $payload      = simproba_ai_extract_rule_from_prompt($prompt, $current_role);
+    $payload = simproba_ai_extract_rule_from_prompt($prompt, $current_role);
 
     if (is_wp_error($payload)) {
         return array(
@@ -135,11 +141,10 @@ function simproba_ai_check_parse() {
 /**
  * Step 3: write the rule via the same helper as the abilities.
  *
+ * @param mixed $raw Payload from the request (JSON string or array), validated below.
  * @return array
  */
-function simproba_ai_check_save() {
-    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded, then validated by simproba_ability_set_role_discount().
-    $raw = isset($_POST['payload']) ? wp_unslash($_POST['payload']) : '';
+function simproba_ai_check_save($raw) {
     if (is_array($raw)) {
         $payload = $raw;
     } else {

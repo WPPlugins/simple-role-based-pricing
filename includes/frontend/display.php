@@ -7,8 +7,8 @@ add_filter('woocommerce_get_price_html', 'simproba_custom_price_html', 100, 2);
 function simproba_custom_price_html($price_html, $product) {
     if (is_admin() && !wp_doing_ajax()) return $price_html;
 
-    // On appelle notre calculateur central
-    $calculator = new Simproba_Price_Calculator();
+    // On appelle notre calculateur central (instance partagée : pas de re-déclaration des hooks)
+    $calculator = Simproba_Price_Calculator::instance();
     $regular_price = (float) $product->get_regular_price();
     $new_price = $calculator->get_modified_price($product);
 

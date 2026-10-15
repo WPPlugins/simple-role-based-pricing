@@ -161,16 +161,37 @@ document.addEventListener('DOMContentLoaded', function() {
     li.className = 'simproba-cat-row';
     li.dataset.category = id;
 
-    li.innerHTML = `
-        <span class="cat-name">${name}</span>
-        <select class="cat-type">
-            <option value="global" ${type === 'global' ? 'selected' : ''}>${srbpL10n.global}</option>
-            <option value="fixed" ${type === 'fixed' ? 'selected' : ''}>${srbpL10n.fixed}</option>
-            <option value="percentage" ${type === 'percentage' ? 'selected' : ''}>${srbpL10n.percentage}</option>
-            <option value="fixed_price" ${type === 'fixed_price' ? 'selected' : ''}>${srbpL10n.fixed_price}</option>
-        </select>
-        <input type="number" class="cat-discount-input" value="${val}" step="0.01">
-    `;
+    // Nodes are built with textContent / properties (no innerHTML): names and values come from stored data.
+    const nameEl = document.createElement('span');
+    nameEl.className = 'cat-name';
+    nameEl.textContent = name;
+
+    const typeEl = document.createElement('select');
+    typeEl.className = 'cat-type';
+    [
+        ['global', srbpL10n.global],
+        ['fixed', srbpL10n.fixed],
+        ['percentage', srbpL10n.percentage],
+        ['fixed_price', srbpL10n.fixed_price]
+    ].forEach(function(opt) {
+        const optionEl = document.createElement('option');
+        optionEl.value = opt[0];
+        optionEl.textContent = opt[1];
+        if (type === opt[0]) {
+            optionEl.selected = true;
+        }
+        typeEl.appendChild(optionEl);
+    });
+
+    const valueEl = document.createElement('input');
+    valueEl.type = 'number';
+    valueEl.className = 'cat-discount-input';
+    valueEl.step = '0.01';
+    valueEl.value = (val !== undefined && val !== null && isFinite(Number(val))) ? String(Number(val)) : '';
+
+    li.appendChild(nameEl);
+    li.appendChild(typeEl);
+    li.appendChild(valueEl);
 
     li.querySelectorAll('input, select').forEach(el => {
         el.addEventListener('change', () => {
@@ -214,36 +235,65 @@ document.addEventListener('DOMContentLoaded', function() {
         const currentType = settings.global?.discount_type || settings.discount_type;
         const currentVal  = settings.global?.discount_value || settings.discount_value;
 
-        enableContainer.innerHTML = `
-            <div class="simproba-enable-row">
-                <label class="simproba-enable-field">
-                    <span class="simproba-enable-label">${srbpL10n.enable}</span>
-                    <span class="toggle-switch">
-                        <input type="checkbox" id="simproba_enable_${role}" ${settings.enable === 'yes' ? 'checked' : ''}>
-                        <span class="slider"></span>
-                    </span>
-                </label>
-                <span id="simproba_rule_status" class="simproba-rule-status simproba-rule-status--inactive"></span>
-            </div>
-        `;
+        // Same markup as before, but built from nodes so no stored value is ever parsed as HTML.
+        function makeEl(tag, className, text) {
+            const el = document.createElement(tag);
+            if (className) el.className = className;
+            if (text !== undefined) el.textContent = text;
+            return el;
+        }
+
+        enableContainer.textContent = '';
+        const enableRow = makeEl('div', 'simproba-enable-row');
+        const enableLabel = makeEl('label', 'simproba-enable-field');
+        enableLabel.appendChild(makeEl('span', 'simproba-enable-label', srbpL10n.enable));
+        const toggleSwitch = makeEl('span', 'toggle-switch');
+        const enableInput = document.createElement('input');
+        enableInput.type = 'checkbox';
+        enableInput.id = 'simproba_enable_' + role;
+        enableInput.checked = (settings.enable === 'yes');
+        toggleSwitch.appendChild(enableInput);
+        toggleSwitch.appendChild(makeEl('span', 'slider'));
+        enableLabel.appendChild(toggleSwitch);
+        enableRow.appendChild(enableLabel);
+        const ruleStatus = makeEl('span', 'simproba-rule-status simproba-rule-status--inactive');
+        ruleStatus.id = 'simproba_rule_status';
+        enableRow.appendChild(ruleStatus);
+        enableContainer.appendChild(enableRow);
 
         if (discountFieldsContainer) {
-            discountFieldsContainer.innerHTML = `
-            <div class="simproba-role-field">
-                <label><span class="title">${srbpL10n.discount_type}</span>
-                    <select id="simproba_discount_type_${role}">
-                        <option value="fixed" ${currentType === 'fixed' ? 'selected' : ''}>${srbpL10n.fixed}</option>
-                        <option value="percentage" ${currentType === 'percentage' ? 'selected' : ''}>${srbpL10n.percentage}</option>
-                        <option value="fixed_price" ${currentType === 'fixed_price' ? 'selected' : ''}>${srbpL10n.fixed_price}</option>
-                    </select>
-                </label>
-            </div>
-            <div class="simproba-role-field">
-                <label><span class="title">${srbpL10n.discount_value}</span>
-                    <input type="number" id="simproba_discount_value_${role}" value="${currentVal}" step="0.01">
-                </label>
-            </div>
-        `;
+            discountFieldsContainer.textContent = '';
+
+            const typeField = makeEl('div', 'simproba-role-field');
+            const typeLabel = document.createElement('label');
+            typeLabel.appendChild(makeEl('span', 'title', srbpL10n.discount_type));
+            const typeSelect = document.createElement('select');
+            typeSelect.id = 'simproba_discount_type_' + role;
+            [
+                ['fixed', srbpL10n.fixed],
+                ['percentage', srbpL10n.percentage],
+                ['fixed_price', srbpL10n.fixed_price]
+            ].forEach(function(opt) {
+                const optionEl = makeEl('option', '', opt[1]);
+                optionEl.value = opt[0];
+                if (currentType === opt[0]) optionEl.selected = true;
+                typeSelect.appendChild(optionEl);
+            });
+            typeLabel.appendChild(typeSelect);
+            typeField.appendChild(typeLabel);
+            discountFieldsContainer.appendChild(typeField);
+
+            const valueField = makeEl('div', 'simproba-role-field');
+            const valueLabel = document.createElement('label');
+            valueLabel.appendChild(makeEl('span', 'title', srbpL10n.discount_value));
+            const valueInput = document.createElement('input');
+            valueInput.type = 'number';
+            valueInput.id = 'simproba_discount_value_' + role;
+            valueInput.step = '0.01';
+            valueInput.value = (currentVal !== undefined && currentVal !== null && isFinite(Number(currentVal))) ? String(Number(currentVal)) : '';
+            valueLabel.appendChild(valueInput);
+            valueField.appendChild(valueLabel);
+            discountFieldsContainer.appendChild(valueField);
         }
 
         // Update Planning

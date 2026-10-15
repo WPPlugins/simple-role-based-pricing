@@ -428,7 +428,7 @@ function simproba_ability_format_rule($role, $enable, $rules) {
  */
 function simproba_write_role_pricing_rule($role, $enable, $rules) {
     global $wpdb;
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table owned by this plugin; the rules cache is flushed right after.
     $result = $wpdb->query($wpdb->prepare(
         "REPLACE INTO " . $wpdb->prefix . "simproba_settings (role, enable, post_type, rules)
          VALUES (%s, %s, %s, %s)",
@@ -437,6 +437,8 @@ function simproba_write_role_pricing_rule($role, $enable, $rules) {
         'product',
         wp_json_encode($rules)
     ));
+
+    simproba_flush_rules_cache();
 
     if ($result === false) {
         return new WP_Error(
@@ -560,14 +562,14 @@ function simproba_ability_get_role_pricing($input) {
 
     global $wpdb;
     if ($role !== '') {
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table owned by this plugin.
         $rows = $wpdb->get_results($wpdb->prepare(
             "SELECT role, enable, rules FROM " . $wpdb->prefix . "simproba_settings WHERE post_type = %s AND role = %s",
             'product',
             $role
         ));
     } else {
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table owned by this plugin.
         $rows = $wpdb->get_results($wpdb->prepare(
             "SELECT role, enable, rules FROM " . $wpdb->prefix . "simproba_settings WHERE post_type = %s",
             'product'
@@ -604,8 +606,10 @@ function simproba_ability_remove_role_discount($input) {
     }
 
     global $wpdb;
-    $table_name = esc_sql($wpdb->prefix . 'simproba_settings');
+    $table_name = $wpdb->prefix . 'simproba_settings';
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table owned by this plugin; the rules cache is flushed right after.
     $deleted    = $wpdb->delete($table_name, array('role' => $role, 'post_type' => 'product'), array('%s', '%s'));
+    simproba_flush_rules_cache();
 
     $removed = ($deleted !== false && (int) $deleted > 0);
 

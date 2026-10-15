@@ -45,12 +45,14 @@ function simproba_add_settings_page($settings) {
                     'id'   => 'simproba_settings',
                 ),
             );
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce settings page convention (woocommerce_get_settings_{id}).
             return apply_filters('woocommerce_get_settings_' . $this->id, $settings);
         }
 
         public function output() {
             global $wpdb;
 
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table owned by this plugin; read once per screen load.
             $db_settings = $wpdb->get_results($wpdb->prepare(
                 "SELECT role, enable, rules FROM " . $wpdb->prefix . "simproba_settings WHERE post_type = %s",
                 'product'
@@ -72,7 +74,9 @@ function simproba_add_settings_page($settings) {
 
             $roles = wp_roles()->get_names();
 
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice flag after a redirect, nothing is changed.
             if (isset($_GET['simproba_ai_saved']) && sanitize_text_field(wp_unslash($_GET['simproba_ai_saved'])) === '1' && current_user_can('manage_woocommerce')) {
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, used only to name the role in the notice.
                 $saved_role  = isset($_GET['simproba_role']) ? sanitize_key(wp_unslash($_GET['simproba_role'])) : '';
                 $saved_label = ($saved_role !== '' && isset($roles[$saved_role])) ? $roles[$saved_role] : '';
                 echo '<div class="notice notice-success is-dismissible"><p>';
@@ -366,6 +370,9 @@ function simproba_add_settings_page($settings) {
                                                     } else {
                                                         $now = current_time('timestamp');
                                                         $start_ts = $start ? strtotime($start) : 0;
+                                                        if ($end && preg_match('/^\d{4}-\d{2}-\d{2}$/', $end)) {
+                                                            $end .= ' 23:59:59'; // date sans heure : le dernier jour reste inclus
+                                                        }
                                                         $end_ts = $end ? strtotime($end) : 2147483647;
                                                         if ($now < $start_ts) {
                                                             echo '<span title="' . esc_attr($start) . '">⏳ ' . esc_html__('Scheduled', 'simple-role-based-pricing') . '</span>';
@@ -484,61 +491,59 @@ function simproba_add_settings_page($settings) {
         }
 
         global $wpdb;
-        $table_name = esc_sql($wpdb->prefix . 'simproba_settings'); // Pas d'esc_sql ici, on l'utilisera dans prepare
         $roles = wp_roles()->get_names();
 
-        // On ne supprime que si on est sûr de traiter les données
+        $selected_role = isset($_POST['simproba_role_selector'])
+            ? sanitize_text_field(wp_unslash($_POST['simproba_role_selector']))
+            : '';
+
+        // Seul le rôle affiché à l'écran est enregistré.
         foreach ($roles as $role => $name) {
-                $rules_field = "simproba_rules_{$role}";
-                $selected_role = isset($_POST['simproba_role_selector'])
-                    ? sanitize_text_field(wp_unslash($_POST['simproba_role_selector']))
-                    : '';
+            if ($role !== $selected_role) {
+                continue;
+            }
 
-                // 1. On récupère le JSON envoyé par le JS
-                if (isset($_POST[$rules_field]) && $role === $selected_role) {
-                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-                    $raw_data = wp_unslash($_POST[$rules_field]);
-                    $data = json_decode($raw_data, true);
-            
-                    if ($data && isset($data['enable']) && $data['enable'] === 'yes') {
-                        // Extraction des données du JSON
-                        $enable         = 'yes';
-                        $discount_type  = sanitize_text_field($data['discount_type'] ?? 'percentage');
-                        $discount_value = floatval($data['discount_value'] ?? 0);
-                        $apply_to       = sanitize_text_field($data['apply_to'] ?? 'all');
-            
-                        // On prépare l'objet rules complet pour la base de données
-                        $final_categories = ($apply_to === 'all') ? [] : ($data['categories'] ?? []);
+            $rules_field = "simproba_rules_{$role}";
+            if (!isset($_POST[$rules_field]) || !is_string($_POST[$rules_field])) {
+                continue;
+            }
 
-$rules = [
-    'global' => [
-        'discount_type'  => $discount_type,
-        'discount_value' => $discount_value,
-        'date_start'     => sanitize_text_field($data['date_start'] ?? ''),
-        'date_end'       => sanitize_text_field($data['date_end'] ?? ''),
-    ],
-    'categories' => $final_categories
-];
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded, every field is validated below.
+            $data = json_decode(wp_unslash($_POST[$rules_field]), true);
+            if (!is_array($data)) {
+                continue;
+            }
 
-// Sauvegarde avec REPLACE INTO
-// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-$wpdb->query($wpdb->prepare(
-    "REPLACE INTO " . $wpdb->prefix . "simproba_settings (role, enable, post_type, rules) 
-     VALUES (%s, %s, %s, %s)",
-    $role,
-    $enable,
-    'product',
-    json_encode($rules)
-));
-                        continue; // On passe au rôle suivant
-                    } else {
-                          // 2. LE ELSE : Ne supprime QUE le rôle sélectionné s'il est décoché
-                          $wpdb->delete($table_name, ['role' => $role, 'post_type' => 'product'], ['%s', '%s']);
-                    }
-                }
-            
-                // 2. Fallback ou suppression si désactivé
-                // $wpdb->delete($table_name, ['role' => $role, 'post_type' => 'product'], ['%s', '%s']);
+            // Décocher « Enable » désactive la règle sans la supprimer (comme les Abilities).
+            $enable         = (isset($data['enable']) && $data['enable'] === 'yes') ? 'yes' : 'no';
+            $discount_type  = simproba_sanitize_discount_type($data['discount_type'] ?? 'percentage');
+            $discount_value = simproba_sanitize_discount_value($discount_type, $data['discount_value'] ?? 0);
+            $apply_to       = sanitize_text_field($data['apply_to'] ?? 'all');
+
+            $final_categories = ($apply_to === 'all')
+                ? []
+                : simproba_sanitize_rule_categories($data['categories'] ?? []);
+
+            $rules = [
+                'global' => [
+                    'discount_type'  => $discount_type,
+                    'discount_value' => $discount_value,
+                    'date_start'     => simproba_sanitize_rule_date($data['date_start'] ?? ''),
+                    'date_end'       => simproba_sanitize_rule_date($data['date_end'] ?? ''),
+                ],
+                'categories' => $final_categories,
+            ];
+
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table owned by this plugin; the rules cache is flushed right after.
+            $wpdb->query($wpdb->prepare(
+                "REPLACE INTO " . $wpdb->prefix . "simproba_settings (role, enable, post_type, rules)
+                 VALUES (%s, %s, %s, %s)",
+                $role,
+                $enable,
+                'product',
+                wp_json_encode($rules)
+            ));
+            simproba_flush_rules_cache();
         }
         parent::save();
     }

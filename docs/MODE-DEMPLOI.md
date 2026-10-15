@@ -1,6 +1,6 @@
 # Mode d’emploi — Simple Role Based Pricing
 
-*Version 2.6.1*
+*Version 2.6.2*
 
 Référence du quotidien. Si ce document est clair, vous pouvez faire tourner des prix gros, VIP ou membres sans toucher au PHP.
 
@@ -116,7 +116,7 @@ Laisser la règle de rôle. Sur le profil de cet utilisateur : Fixed price + le 
 - Si des dates de Planning sont saisies, regarder le statut dans Overview : Scheduled / Active / Expired.
 - Si une exception individuelle est posée sur l’utilisateur, elle bat le rôle — la vider pour tester la règle de rôle.
 
-Les logs de debug ne s’écrivent que si `WP_DEBUG` est à true. Fichier : `wp-content/uploads/simple-role-based-pricing/simproba-debug.log`. Laisser le debug éteint en production sauf diagnostic.
+Les logs de debug ne s’écrivent que si `WP_DEBUG` et `WP_DEBUG_LOG` sont à true. Les messages vont dans le `wp-content/debug.log` standard de WordPress, préfixés par `[simple-role-based-pricing]`. Laisser le debug éteint en production sauf diagnostic.
 
 ---
 

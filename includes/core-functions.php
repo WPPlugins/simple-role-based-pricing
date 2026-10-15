@@ -5,45 +5,139 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! function_exists( 'simproba_debug_log' ) ) {
+	/**
+	 * Debug log, routed through the standard PHP error log.
+	 *
+	 * Writes only when both WP_DEBUG and WP_DEBUG_LOG are on, so the output ends up
+	 * in the site's own debug.log (which WordPress already keeps out of reach) and
+	 * no file is created inside the public uploads folder.
+	 *
+	 * @param string $message Message, optionally a sprintf() format.
+	 * @param mixed  ...$args Optional sprintf() arguments.
+	 */
 	function simproba_debug_log( $message, ...$args ) {
-		if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
+		if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG || ! defined( 'WP_DEBUG_LOG' ) || ! WP_DEBUG_LOG ) {
 			return;
 		}
 
-		// Initialisation de WP_Filesystem
-		global $wp_filesystem;
-		if ( empty( $wp_filesystem ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			WP_Filesystem();
-		}
-
-		$log_dir  = WP_CONTENT_DIR . '/uploads/simple-role-based-pricing';
-		$log_file = $log_dir . '/simproba-debug.log';
-
-		// Vérification et création du dossier
-		if ( ! $wp_filesystem->is_dir( $log_dir ) ) {
-			if ( ! wp_mkdir_p( $log_dir ) ) {
-				return;
+		$message = (string) $message;
+		if ( ! empty( $args ) ) {
+			try {
+				$message = vsprintf( $message, $args );
+			} catch ( \Throwable $e ) {
+				$message .= ' ' . wp_json_encode( $args );
 			}
-			// Création du fichier index.php pour la sécurité
-			$wp_filesystem->put_contents( $log_dir . '/index.php', '<?php // Silence is golden', 0644 );
 		}
 
-		// Préparation du message
-		$timestamp         = gmdate( 'Y-m-d H:i:s' );
-		$formatted_message = vsprintf( $message, $args );
-		$log_entry         = "[$timestamp] $formatted_message\n";
+		// Keep one entry on one line.
+		$message = str_replace( array( "\r", "\n" ), ' ', $message );
 
-		// Lecture du contenu existant et ajout de la nouvelle ligne
-		// (Alternative à fopen 'a' pour respecter WP_Filesystem)
-		$existing_content = '';
-		if ( $wp_filesystem->exists( $log_file ) ) {
-			$existing_content = $wp_filesystem->get_contents( $log_file );
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- gated by WP_DEBUG and WP_DEBUG_LOG above.
+		error_log( '[simple-role-based-pricing] ' . $message );
+	}
+}
+
+/**
+ * Discount types accepted by the pricing engine.
+ *
+ * @return string[]
+ */
+function simproba_discount_types() {
+	return array( 'percentage', 'fixed', 'fixed_price' );
+}
+
+/**
+ * Restrict a discount type to the known list.
+ *
+ * @param mixed  $type    Raw type.
+ * @param string $default Returned when the type is unknown.
+ * @return string
+ */
+function simproba_sanitize_discount_type( $type, $default = 'percentage' ) {
+	$type = sanitize_key( (string) $type );
+	return in_array( $type, simproba_discount_types(), true ) ? $type : $default;
+}
+
+/**
+ * Normalise a discount value: a finite number, and a percentage never above 100.
+ *
+ * A negative value is left alone on purpose: rules saved before 2.6.2 may use it
+ * to raise a price, and the engine keeps honouring them.
+ *
+ * @param string $type  Discount type.
+ * @param mixed  $value Raw value.
+ * @return float
+ */
+function simproba_sanitize_discount_value( $type, $value ) {
+	$value = is_numeric( $value ) ? (float) $value : 0.0;
+	if ( ! is_finite( $value ) ) {
+		$value = 0.0;
+	}
+	if ( 'percentage' === $type && $value > 100 ) {
+		$value = 100.0;
+	}
+	return $value;
+}
+
+/**
+ * Keep a rule date only when it looks like YYYY-MM-DD, optionally followed by a time.
+ *
+ * @param mixed $value Raw date.
+ * @return string
+ */
+function simproba_sanitize_rule_date( $value ) {
+	$value = trim( (string) $value );
+	if ( preg_match( '/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?)?$/', $value ) ) {
+		return $value;
+	}
+	return '';
+}
+
+/**
+ * Rebuild the per-category settings from untrusted input.
+ *
+ * Output shape: array( '<term id>' => array( 'type' => global|fixed|percentage|fixed_price, 'value' => float ) ).
+ *
+ * @param mixed $raw Decoded JSON from the settings screen.
+ * @return array
+ */
+function simproba_sanitize_rule_categories( $raw ) {
+	$clean = array();
+	if ( ! is_array( $raw ) ) {
+		return $clean;
+	}
+
+	foreach ( $raw as $key => $data ) {
+		if ( is_array( $data ) ) {
+			$term_id = (int) $key;
+			$type    = isset( $data['type'] ) ? sanitize_key( (string) $data['type'] ) : 'global';
+			if ( 'global' !== $type ) {
+				$type = simproba_sanitize_discount_type( $type, 'global' );
+			}
+			$value = isset( $data['value'] ) ? simproba_sanitize_discount_value( $type, $data['value'] ) : 0.0;
+		} else {
+			// Legacy format: a plain list of term IDs.
+			$term_id = (int) $data;
+			$type    = 'global';
+			$value   = 0.0;
 		}
 
-		if ( ! $wp_filesystem->put_contents( $log_file, $existing_content . $log_entry, 0644 ) ) {
-			// Si l'écriture échoue via Filesystem, on peut tenter un error_log classique en dernier recours
-			// error_log( 'Simproba: Impossible d’écrire dans le fichier de log.' );
+		if ( $term_id > 0 ) {
+			$clean[ (string) $term_id ] = array(
+				'type'  => $type,
+				'value' => $value,
+			);
 		}
+	}
+
+	return $clean;
+}
+
+/**
+ * Drop the memoised rules after any write to the settings table.
+ */
+function simproba_flush_rules_cache() {
+	if ( class_exists( 'Simproba_Price_Calculator' ) ) {
+		Simproba_Price_Calculator::flush_cache();
 	}
 }

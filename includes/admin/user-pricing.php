@@ -53,6 +53,12 @@ function simproba_save_custom_pricing_fields( $user_id ) {
     $type  = isset( $_POST['simproba_user_price_type'] ) ? sanitize_text_field( wp_unslash( $_POST['simproba_user_price_type'] ) ) : '';
     $value = isset( $_POST['simproba_user_price_value'] ) ? sanitize_text_field( wp_unslash( $_POST['simproba_user_price_value'] ) ) : '';
 
+    // Type limité à la liste connue, valeur numérique (un pourcentage ne dépasse pas 100).
+    $type = ( '' === $type ) ? '' : simproba_sanitize_discount_type( $type, '' );
+    if ( '' !== $type ) {
+        $value = (string) simproba_sanitize_discount_value( $type, $value );
+    }
+
     $data = [
         'type'  => $type,
         'value' => $value

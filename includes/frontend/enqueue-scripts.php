@@ -11,7 +11,7 @@ function simproba_enqueue_scripts($hook) {
 
     $plugin_root = dirname(__DIR__, 2);
     $plugin_file = $plugin_root . '/simple-role-based-pricing.php';
-    $version     = defined('SIMPROBA_VERSION') ? SIMPROBA_VERSION : '2.6.1';
+    $version     = defined('SIMPROBA_VERSION') ? SIMPROBA_VERSION : '2.6.2';
 
     wp_enqueue_style(
         'simproba-admin',
@@ -55,6 +55,7 @@ function simproba_enqueue_scripts($hook) {
         'ai_server_error'  => __('The request failed. Try again.', 'simple-role-based-pricing'),
     ]);
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: only preselects a role on the screen, nothing is saved.
     $url_role = isset($_GET['simproba_role']) ? sanitize_key(wp_unslash($_GET['simproba_role'])) : '';
 
     wp_localize_script('simproba-admin', 'simprobaAdmin', [

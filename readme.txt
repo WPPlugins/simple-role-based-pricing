@@ -4,7 +4,7 @@ Tags: woocommerce, Role based pricing, wholesale pricing, prices by user role, d
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.6.1
+Stable tag: 2.6.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,7 +84,9 @@ Yes. Set **Apply To** to **Specific Categories**, pick the categories, save. Eac
 3. A matching category rule for that role.
 4. The role’s “all products” rule.
 
-Guests are not priced. Empty start/end dates mean the rule has no schedule.
+If a user has several roles, the first role (in the order WordPress stores them on the account) that has an active rule wins. A role without an active rule is skipped.
+
+Guests are not priced. Empty start/end dates mean the rule has no schedule. A percentage is capped at 100 and a price never goes below zero.
 
 = Does it work with variable products? =
 
@@ -113,6 +115,19 @@ Yes, on WordPress 6.9 or later. Install the official AI plugin and a connector. 
 3. Overview of every role, including schedule status.
 
 == Changelog ==
+
+= 2.6.2 (2026-10-15) =
+* Performance: one shared price calculator and rules read once per request (they were re-registered and re-queried on every price shown).
+* Security: category settings are rebuilt and validated on the server, and the settings screen no longer builds fields from stored values with innerHTML.
+* Fix: discount type and value are validated on every save path (settings screen, user profile, Abilities); a percentage is capped at 100 and a calculated price never goes below zero.
+* Fix: unchecking Enable keeps the rule (disabled) instead of deleting it, like the Abilities do.
+* Fix: a rule end date without a time now includes the whole last day.
+* Fix: the debug log goes through the standard PHP error log (WP_DEBUG and WP_DEBUG_LOG) instead of a file in the uploads folder; the old folder is removed on update.
+* Fix: the plugin no longer hides WooCommerce's database update notice.
+* Fix: removed the hourly dates cron (the price engine already checks dates), the unused settings class, and made the WooCommerce check work on a network-activated multisite.
+* Added: versioned update routine and uninstall.php (removes the table, options and user settings when the plugin is deleted).
+* Tweak: the Generate sentence is capped at 500 characters; the review notice dismissal checks the capability.
+* Tweak: Plugin Check warnings cleared (request data is read where the nonce is verified; direct queries on the plugin's own table are annotated; no core hook is invoked by the plugin).
 
 = 2.6.1 (2026-08-30) =
 * Admin: Generate and the layout map are stack blocks below Overview. Context lists both so you can jump to them.
@@ -145,6 +160,9 @@ Yes, on WordPress 6.9 or later. Install the official AI plugin and a connector. 
 Older patch notes (including 2.3.1–2.3.8) are in `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 2.6.2 =
+Faster price display, input validation on every save path, safer settings screen, cleaner debug log. Pricing precedence unchanged.
 
 = 2.6.1 =
 Generate and the layout map sit below Overview; Context lists them. Pricing engine unchanged.

@@ -46,6 +46,9 @@ add_action( 'woocommerce_settings_role_pricing', 'simproba_maybe_show_review_not
 
 function simproba_handle_dismiss_notice() {
     check_ajax_referer( 'simproba_dismiss_notice', 'nonce' );
+    if ( ! current_user_can( 'manage_woocommerce' ) ) {
+        wp_die();
+    }
     update_user_meta( get_current_user_id(), 'simproba_notice_dismissed', true );
     wp_die();
 }

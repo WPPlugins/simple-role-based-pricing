@@ -1,6 +1,6 @@
 # User guide — Simple Role Based Pricing
 
-*Version 2.6.1*
+*Version 2.6.2*
 
 Day-to-day reference. If you understand this document, you can run wholesale, VIP, or member prices without touching PHP.
 
@@ -116,7 +116,7 @@ Leave the role rule as it is. On that user’s profile, Fixed price + the amount
 - If Planning dates are set, check the Overview status: Scheduled / Active / Expired.
 - If an individual override is set on the user, it beats the role — clear it to test the role rule.
 
-Debug logging only runs when `WP_DEBUG` is true. The file is `wp-content/uploads/simple-role-based-pricing/simproba-debug.log`. Leave debug off on production unless you are diagnosing.
+Debug logging only runs when `WP_DEBUG` and `WP_DEBUG_LOG` are both true. Messages go to the standard WordPress `wp-content/debug.log`, prefixed with `[simple-role-based-pricing]`. Leave debug off on production unless you are diagnosing.
 
 ---
 
