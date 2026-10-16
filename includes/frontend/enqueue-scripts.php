@@ -11,20 +11,24 @@ function simproba_enqueue_scripts($hook) {
 
     $plugin_root = dirname(__DIR__, 2);
     $plugin_file = $plugin_root . '/simple-role-based-pricing.php';
-    $version     = defined('SIMPROBA_VERSION') ? SIMPROBA_VERSION : '2.6.2';
+    $version     = defined('SIMPROBA_VERSION') ? SIMPROBA_VERSION : '2.7.0';
+
+    // File date added to the version: a rebuilt file is never served from the browser cache.
+    $css_version = $version . '.' . (int) @filemtime($plugin_root . '/css/admin.css'); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- missing file just gives version .0
+    $js_version  = $version . '.' . (int) @filemtime($plugin_root . '/js/admin.js'); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 
     wp_enqueue_style(
         'simproba-admin',
         plugins_url('css/admin.css', $plugin_file),
         [],
-        $version
+        $css_version
     );
 
     wp_enqueue_script(
         'simproba-admin',
         plugins_url('js/admin.js', $plugin_file),
         ['jquery'],
-        $version,
+        $js_version,
         true
     );
 
@@ -53,6 +57,9 @@ function simproba_enqueue_scripts($hook) {
         'ai_fail'          => __('Failed', 'simple-role-based-pricing'),
         'ai_skipped'       => __('Skipped', 'simple-role-based-pricing'),
         'ai_server_error'  => __('The request failed. Try again.', 'simple-role-based-pricing'),
+        'adv_saved'        => __('Saved', 'simple-role-based-pricing'),
+        'adv_failed'       => __('Could not save. Try again.', 'simple-role-based-pricing'),
+        'ai_confirm'       => __('Save this rule? Check the reading below first.', 'simple-role-based-pricing'),
     ]);
 
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: only preselects a role on the screen, nothing is saved.

@@ -114,7 +114,7 @@ function simproba_add_settings_page($settings) {
                 <input type="hidden" name="simproba_discount_type_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($vals['discount_type'] ?? 'percentage'); ?>">
                 <input type="hidden" name="simproba_discount_value_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($vals['discount_value'] ?? 0); ?>">
                 <input type="hidden" name="simproba_apply_to_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($vals['apply_to'] ?? 'all'); ?>">
-                <input type="hidden" name="simproba_categories_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr(json_encode($vals['categories'] ?? [])); ?>">
+                <input type="hidden" name="simproba_categories_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr(wp_json_encode($vals['categories'] ?? [])); ?>">
 
                 <!-- CRUCIAL : On ajoute le champ rules pour que le JS puisse le lire -->
                 <?php 
@@ -122,7 +122,7 @@ function simproba_add_settings_page($settings) {
                 $rules_with_enable = $rules;
                 $rules_with_enable['enable'] = $vals['enable'] ?? 'no';
                 ?>
-                <input type="hidden" name="simproba_rules_<?php echo esc_attr($role); ?>" value='<?php echo esc_attr(json_encode($rules_with_enable)); ?>'>
+                <input type="hidden" name="simproba_rules_<?php echo esc_attr($role); ?>" value='<?php echo esc_attr(wp_json_encode($rules_with_enable)); ?>'>
 
                 <input type="hidden" name="simproba_date_start_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($global_planning['date_start'] ?? ''); ?>">
                 <input type="hidden" name="simproba_date_end_<?php echo esc_attr($role); ?>" value="<?php echo esc_attr($global_planning['date_end'] ?? ''); ?>">
@@ -141,6 +141,7 @@ function simproba_add_settings_page($settings) {
                 'simproba-block-categories',
                 'simproba-block-planning',
                 'simproba-block-individual',
+                'simproba-block-advanced',
                 'simproba-block-overview',
                 'simproba-block-ai',
                 'simproba-block-layout',
@@ -158,6 +159,10 @@ function simproba_add_settings_page($settings) {
                 'simproba-block-individual' => [
                     'title'   => esc_html__('Individual user pricing', 'simple-role-based-pricing'),
                     'id'      => 'simproba_individual_container_block',
+                ],
+                'simproba-block-advanced' => [
+                    'title'   => esc_html__('Advanced options', 'simple-role-based-pricing'),
+                    'id'      => 'simproba_advanced_container_block',
                 ],
                 'simproba-block-overview' => [
                     'title'   => esc_html__('Overview', 'simple-role-based-pricing'),
@@ -193,6 +198,7 @@ function simproba_add_settings_page($settings) {
                 'simproba-block-planning'   => 'm',
                 'simproba-block-categories' => 'l',
                 'simproba-block-individual' => 's',
+                'simproba-block-advanced'   => 'm',
                 'simproba-block-overview'   => 'xl',
                 'simproba-block-ai'         => 's',
                 'simproba-block-layout'     => 'm',
@@ -295,6 +301,61 @@ function simproba_add_settings_page($settings) {
                                         <?php esc_html_e('edit a profile, and look for the section:', 'simple-role-based-pricing'); ?>
                                         <code style="background: #f0f0f1; padding: 3px 6px; border-radius: 3px; font-weight: bold; border: 1px solid #dcdcde;"><?php esc_html_e('Simple Role Based Pricing - Individual', 'simple-role-based-pricing'); ?></code>.
                                     </p>
+                                </div>
+                            <?php elseif ($block_id === 'simproba-block-advanced') :
+                                $adv_defaults = simproba_adv_defaults();
+                                $adv_on       = simproba_advanced_enabled();
+                                $adv_val      = function ($key) use ($adv_defaults) {
+                                    return (string) get_option('simproba_' . $key, $adv_defaults[$key]);
+                                };
+                            ?>
+                                <div id="simproba-advanced-panel" data-nonce="<?php echo esc_attr(wp_create_nonce('simproba_advanced')); ?>">
+                                    <input type="hidden" name="simproba_adv_posted" value="1">
+                                    <label class="simproba-adv-master" for="simproba_advanced_mode">
+                                        <input type="checkbox" id="simproba_advanced_mode" name="simproba_advanced_mode" value="yes" <?php checked($adv_on); ?>>
+                                        <strong><?php esc_html_e('Turn on advanced options', 'simple-role-based-pricing'); ?></strong>
+                                    </label>
+                                    <p class="description">
+                                        <?php esc_html_e('Applied as soon as you change it, no need to save. Off: the plugin works exactly as before and nothing here is used. What you typed is kept.', 'simple-role-based-pricing'); ?>
+                                    </p>
+                                    <div class="simproba-adv-fields"<?php echo $adv_on ? '' : ' hidden'; ?>>
+                                        <p class="simproba-adv-row">
+                                            <label for="simproba_guest_mode"><?php esc_html_e('Visitors not logged in', 'simple-role-based-pricing'); ?></label>
+                                            <select id="simproba_guest_mode" name="simproba_guest_mode">
+                                                <option value="off" <?php selected($adv_val('guest_mode'), 'off'); ?>><?php esc_html_e('Show prices as usual', 'simple-role-based-pricing'); ?></option>
+                                                <option value="hide" <?php selected($adv_val('guest_mode'), 'hide'); ?>><?php esc_html_e('Hide prices and the Add to cart button', 'simple-role-based-pricing'); ?></option>
+                                            </select>
+                                        </p>
+                                        <p class="simproba-adv-row">
+                                            <label for="simproba_guest_message"><?php esc_html_e('Message for visitors', 'simple-role-based-pricing'); ?></label>
+                                            <input type="text" id="simproba_guest_message" name="simproba_guest_message" maxlength="120" value="<?php echo esc_attr($adv_val('guest_message')); ?>" placeholder="<?php esc_attr_e('Log in to see prices.', 'simple-role-based-pricing'); ?>">
+                                        </p>
+                                        <p class="description simproba-adv-note"><?php esc_html_e('This hides prices on the shop pages; it is not a protection for your data.', 'simple-role-based-pricing'); ?></p>
+                                        <p class="simproba-adv-row">
+                                            <label for="simproba_display_mode"><?php esc_html_e('Price shown to logged-in customers', 'simple-role-based-pricing'); ?></label>
+                                            <select id="simproba_display_mode" name="simproba_display_mode">
+                                                <option value="strike" <?php selected($adv_val('display_mode'), 'strike'); ?>><?php esc_html_e('Regular price struck through, then their price', 'simple-role-based-pricing'); ?></option>
+                                                <option value="price_only" <?php selected($adv_val('display_mode'), 'price_only'); ?>><?php esc_html_e('Their price only', 'simple-role-based-pricing'); ?></option>
+                                            </select>
+                                        </p>
+                                        <p class="simproba-adv-row">
+                                            <label for="simproba_multi_role"><?php esc_html_e('Customer with several roles', 'simple-role-based-pricing'); ?></label>
+                                            <select id="simproba_multi_role" name="simproba_multi_role">
+                                                <option value="first" <?php selected($adv_val('multi_role'), 'first'); ?>><?php esc_html_e('The first role that has a rule wins', 'simple-role-based-pricing'); ?></option>
+                                                <option value="lowest" <?php selected($adv_val('multi_role'), 'lowest'); ?>><?php esc_html_e('The lowest price wins', 'simple-role-based-pricing'); ?></option>
+                                            </select>
+                                        </p>
+                                        <p class="simproba-adv-row simproba-adv-row--check">
+                                            <label for="simproba_include_subcats">
+                                                <input type="checkbox" id="simproba_include_subcats" name="simproba_include_subcats" value="yes" <?php checked($adv_val('include_subcats'), 'yes'); ?>>
+                                                <?php esc_html_e('A rule on a category also applies to its subcategories', 'simple-role-based-pricing'); ?>
+                                            </label>
+                                        </p>
+                                        <p class="description simproba-adv-note">
+                                            <?php esc_html_e('Prices per role: on each product (General tab) and each variation (Variations tab). CSV: Products → Export and Import, columns "Role price: <role>".', 'simple-role-based-pricing'); ?>
+                                        </p>
+                                    </div>
+                                    <span id="simproba-adv-status" class="simproba-adv-status" aria-live="polite"></span>
                                 </div>
                             <?php elseif ($block_id === 'simproba-block-overview') : ?>
                                 <table class="wp-list-table widefat fixed striped">
@@ -545,9 +606,29 @@ function simproba_add_settings_page($settings) {
             ));
             simproba_flush_rules_cache();
         }
+        // Advanced options (also saved on the fly by AJAX; same helper).
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified at the top of save().
+        if (isset($_POST['simproba_adv_posted'])) {
+            simproba_save_advanced_options(simproba_read_advanced_post());
+        }
+
         parent::save();
+        simproba_flush_rules_cache();
     }
     }
     $settings[] = new Simproba_Settings_Role_Pricing();
     return $settings;
+}
+
+/**
+ * Advanced options are applied as soon as they are changed on the screen (no Save button needed).
+ */
+add_action('wp_ajax_simproba_save_advanced', 'simproba_ajax_save_advanced');
+function simproba_ajax_save_advanced() {
+    check_ajax_referer('simproba_advanced', 'nonce');
+    if (!current_user_can('manage_woocommerce')) {
+        wp_send_json_error(array('message' => __('Permission denied.', 'simple-role-based-pricing')));
+    }
+    simproba_save_advanced_options(simproba_read_advanced_post());
+    wp_send_json_success(array('enabled' => simproba_advanced_enabled()));
 }

@@ -135,9 +135,131 @@ function simproba_sanitize_rule_categories( $raw ) {
 
 /**
  * Drop the memoised rules after any write to the settings table.
+ *
+ * The rules version also changes, which makes WooCommerce rebuild the cached
+ * price ranges of variable products.
  */
 function simproba_flush_rules_cache() {
+	update_option( 'simproba_rules_version', (string) microtime( true ), false );
 	if ( class_exists( 'Simproba_Price_Calculator' ) ) {
 		Simproba_Price_Calculator::flush_cache();
 	}
+}
+
+/**
+ * Is the "Advanced options" switch on?
+ *
+ * Off by default. While it is off the plugin behaves like the simple version:
+ * nothing below is used, whatever was saved while it was on (the data is kept).
+ *
+ * @return bool
+ */
+function simproba_advanced_enabled() {
+	return 'yes' === get_option( 'simproba_advanced_mode', 'no' );
+}
+
+/**
+ * Default value of each advanced option.
+ *
+ * @return array
+ */
+function simproba_adv_defaults() {
+	return array(
+		'guest_mode'      => 'off',    // off | hide
+		'guest_message'   => '',       // empty = built-in message
+		'display_mode'    => 'strike', // strike | price_only
+		'multi_role'      => 'first',  // first | lowest
+		'include_subcats' => 'no',     // yes | no
+	);
+}
+
+/**
+ * Value of an advanced option. Always the default while the switch is off.
+ *
+ * @param string $key Key of simproba_adv_defaults().
+ * @return string
+ */
+function simproba_adv( $key ) {
+	$defaults = simproba_adv_defaults();
+	if ( ! isset( $defaults[ $key ] ) ) {
+		return '';
+	}
+	if ( ! simproba_advanced_enabled() ) {
+		return $defaults[ $key ];
+	}
+	$value = get_option( 'simproba_' . $key, $defaults[ $key ] );
+	return is_string( $value ) ? $value : $defaults[ $key ];
+}
+
+/**
+ * Clean the per-role prices typed on a product: array( role slug => price ).
+ *
+ * @param mixed $raw Untrusted input.
+ * @return array Only known roles with a valid, non-negative price.
+ */
+function simproba_sanitize_role_prices( $raw ) {
+	$clean = array();
+	if ( ! is_array( $raw ) ) {
+		return $clean;
+	}
+	$roles = wp_roles()->get_names();
+	foreach ( $raw as $role => $price ) {
+		$role = sanitize_key( (string) $role );
+		if ( ! isset( $roles[ $role ] ) || ! is_scalar( $price ) ) {
+			continue;
+		}
+		$price = trim( (string) $price );
+		if ( '' === $price ) {
+			continue;
+		}
+		$price = function_exists( 'wc_format_decimal' ) ? wc_format_decimal( $price ) : str_replace( ',', '.', $price );
+		if ( ! is_numeric( $price ) || (float) $price < 0 ) {
+			continue;
+		}
+		$clean[ $role ] = (string) $price;
+	}
+	return $clean;
+}
+
+/**
+ * Posted advanced options, raw (callers verify the nonce and the capability; every value is cleaned in
+ * simproba_save_advanced_options()).
+ *
+ * @return array
+ */
+function simproba_read_advanced_post() {
+	$in = array();
+	foreach ( array( 'advanced_mode', 'guest_mode', 'guest_message', 'display_mode', 'multi_role', 'include_subcats' ) as $key ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked by the caller; cleaned by simproba_save_advanced_options().
+		$in[ $key ] = isset( $_POST[ 'simproba_' . $key ] ) && is_scalar( $_POST[ 'simproba_' . $key ] ) ? wp_unslash( $_POST[ 'simproba_' . $key ] ) : '';
+	}
+	return $in;
+}
+
+/**
+ * Save the advanced options from untrusted input: whitelists for the choices, yes/no for the boxes.
+ *
+ * @param array $in Keys without the simproba_ prefix.
+ */
+function simproba_save_advanced_options( $in ) {
+	$in = is_array( $in ) ? $in : array();
+
+	$yes = function ( $key ) use ( $in ) {
+		return ( isset( $in[ $key ] ) && 'yes' === $in[ $key ] ) ? 'yes' : 'no';
+	};
+	$pick = function ( $key, $allowed, $default ) use ( $in ) {
+		$value = isset( $in[ $key ] ) ? sanitize_key( (string) $in[ $key ] ) : $default;
+		return in_array( $value, $allowed, true ) ? $value : $default;
+	};
+
+	update_option( 'simproba_advanced_mode', $yes( 'advanced_mode' ) );
+	update_option( 'simproba_include_subcats', $yes( 'include_subcats' ) );
+	update_option( 'simproba_guest_mode', $pick( 'guest_mode', array( 'off', 'hide' ), 'off' ) );
+	update_option( 'simproba_display_mode', $pick( 'display_mode', array( 'strike', 'price_only' ), 'strike' ) );
+	update_option( 'simproba_multi_role', $pick( 'multi_role', array( 'first', 'lowest' ), 'first' ) );
+
+	$message = isset( $in['guest_message'] ) ? sanitize_text_field( (string) $in['guest_message'] ) : '';
+	update_option( 'simproba_guest_message', function_exists( 'mb_substr' ) ? mb_substr( $message, 0, 120 ) : substr( $message, 0, 120 ) );
+
+	simproba_flush_rules_cache();
 }

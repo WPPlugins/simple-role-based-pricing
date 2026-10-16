@@ -4,7 +4,7 @@ Tags: woocommerce, Role based pricing, wholesale pricing, prices by user role, d
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.6.2
+Stable tag: 2.7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ Pricing itself is rarely that tidy. A product can sit in several categories, a u
 
 * Logged-in customers see the role price on the shop, the product page, and in the cart.
 * Guests keep the catalog price.
-* Variable products: the discount applies to each variation; WooCommerce still owns the parent price range.
+* Variable products: the discount applies to each variation, and the parent shows the price range this customer pays.
 * If a product is already on a native WooCommerce sale, that sale wins. The role rule does not stack on top.
 * Cart totals refresh when the customer logs in, so a guest cart picks up the role price after sign-in.
 * The admin catalog and REST exports keep the original prices.
@@ -40,6 +40,10 @@ Pricing itself is rarely that tidy. A product can sit in several categories, a u
 * Members-only prices on a few categories, with a different rate on one of them.
 * A campaign window for staff or partners, without touching product sale fields.
 * One customer who should not follow their role — set it on their user profile.
+
+= A touch more control, only if you want it =
+
+The screen stays simple. Tick **Turn on advanced options** in the Advanced options block (WooCommerce → Settings → Role Based Pricing; applied instantly, no Save needed) to get: a **guest mode** that hides prices and Add to cart for visitors who are not logged in, a choice between a struck-through price or the customer price only, a rule for customers with **several roles**, rules that cover **subcategories**, **prices per role on each product and variation**, and those prices in the standard WooCommerce **CSV export and import**. Untick it and the plugin is the simple plugin again; nothing you typed is deleted.
 
 = AI ready =
 
@@ -90,7 +94,7 @@ Guests are not priced. Empty start/end dates mean the rule has no schedule. A pe
 
 = Does it work with variable products? =
 
-Yes. Each variation is priced. The parent product keeps WooCommerce’s min–max range.
+Yes. Each variation is priced, and the parent shows the min–max range of the prices the logged-in customer pays.
 
 = Can I give one user a different price than their role? =
 
@@ -108,6 +112,14 @@ No. PHP 7.4+ and WooCommerce 8.0+ are enough. There is no mbstring requirement.
 
 Yes, on WordPress 6.9 or later. Install the official AI plugin and a connector. On **WooCommerce → Settings → Role Based Pricing**, below Overview, use the text field and **Generate** (also listed in Context). A user who can **manage WooCommerce** can also ask the assistant to set, read, or remove a role discount. Without the AI plugin, the rest of the screen is unchanged.
 
+= Can I hide prices from visitors who are not logged in? =
+
+Yes, with **Advanced options** on: choose **Hide prices and the Add to cart button** under **Visitors not logged in**. It hides prices on the shop pages; it is not a protection for your data.
+
+= Can I set a price per product or per variation? =
+
+Yes, with **Advanced options** on. Each simple product and each variation gets one field per role, under the sale price. That price wins over the role rule (a native sale still wins over it). The same prices are in Products → Export / Import as `Role price: <role slug>` columns.
+
 == Screenshots ==
 
 1. Role settings: enable a rule, choose all products or categories, set the discount.
@@ -115,6 +127,17 @@ Yes, on WordPress 6.9 or later. Install the official AI plugin and a connector. 
 3. Overview of every role, including schedule status.
 
 == Changelog ==
+
+= 2.7.0 (2026-10-16) =
+* Added: **Advanced options** switch (off by default). While it is off the plugin behaves as before; turning it off keeps everything you typed.
+* Added (advanced): guest mode, struck-through or customer-price-only display, lowest-price rule for customers with several roles, subcategories, prices per role on products and variations, CSV export and import of those prices through WooCommerce's own tools.
+* Fix: the price range of a variable product shows the prices of the logged-in customer, and WooCommerce's cached range no longer leaks from one role to another.
+* Fix: guests and products without a rule no longer report a sale price (themes and product feeds saw a false sale).
+* Fix: prices are rounded to the store's decimals, so the unit price shown is the one charged.
+* Fix: the struck-through and customer prices follow the shop's tax display setting.
+* Fix: an individual exception with an unknown type no longer cancels the role rule.
+* Tweak: Generate asks for confirmation before saving, is limited to 20 requests per 10 minutes, and no longer saves a fixed price of zero.
+* Tweak: tested with a real WooCommerce 11.3 (simple and variable products, cart, CSV import and export, settings screen).
 
 = 2.6.2 (2026-10-15) =
 * Performance: one shared price calculator and rules read once per request (they were re-registered and re-queried on every price shown).
@@ -160,6 +183,9 @@ Yes, on WordPress 6.9 or later. Install the official AI plugin and a connector. 
 Older patch notes (including 2.3.1–2.3.8) are in `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 2.7.0 =
+New optional "Advanced options" (off by default). Fixes the price range of variable products for logged-in roles, rounds prices to the store decimals. Nothing changes on your shop until you opt in, apart from those fixes.
 
 = 2.6.2 =
 Faster price display, input validation on every save path, safer settings screen, cleaner debug log. Pricing precedence unchanged.

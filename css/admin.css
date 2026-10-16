@@ -1256,3 +1256,104 @@
     }
 }
 
+
+
+/* ================================================
+   2.7.0 — Écran du haut : une carte propre, labels alignés, champs à gauche
+   ================================================ */
+#simproba-top-row .simproba-top-col--main {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    padding: 6px 24px 10px;
+}
+#simproba-top-row .simproba-top-col--main > h2,
+#simproba-top-row .simproba-top-col--main > p {
+    margin-left: 0;
+}
+#simproba-top-row table.form-table {
+    margin-top: 0;
+}
+#simproba-top-row table.form-table th.titledesc,
+.simproba-enable-label {
+    width: 150px;
+    min-width: 150px;
+    padding: 18px 16px 18px 0;
+    font-weight: 600;
+    color: #1d2327;
+    vertical-align: middle;
+}
+#simproba-top-row table.form-table td.forminp {
+    padding: 12px 0;
+}
+#simproba-top-row table.form-table tr + tr th,
+#simproba-top-row table.form-table tr + tr td {
+    border-top: 1px solid #f0f0f1;
+}
+#simproba-top-row table.form-table td .description {
+    display: block;
+    margin: 6px 0 0;
+    color: #646970;
+}
+#simproba_enable_container {
+    margin-top: 0;
+    border-top: 1px solid #f0f0f1;
+}
+.simproba-enable-row {
+    padding: 8px 0;
+}
+
+/* Bloc « Advanced options » */
+#simproba-advanced-panel .simproba-adv-master {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 2px;
+}
+#simproba-advanced-panel > .description {
+    margin: 4px 0 12px 26px;
+}
+#simproba-advanced-panel .simproba-adv-fields[hidden] {
+    display: none;
+}
+#simproba-advanced-panel .simproba-adv-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid #f0f0f1;
+}
+#simproba-advanced-panel .simproba-adv-row label {
+    font-weight: 600;
+    color: #1d2327;
+}
+#simproba-advanced-panel .simproba-adv-row select,
+#simproba-advanced-panel .simproba-adv-row input[type="text"] {
+    width: 100%;
+    max-width: 360px;
+}
+#simproba-advanced-panel .simproba-adv-row--check {
+    display: block;
+}
+#simproba-advanced-panel .simproba-adv-row--check label {
+    font-weight: 400;
+}
+#simproba-advanced-panel .simproba-adv-note {
+    margin: 0 0 10px;
+    padding: 0 0 8px;
+}
+#simproba-advanced-panel .simproba-adv-status {
+    display: inline-block;
+    min-height: 18px;
+    font-size: 12px;
+    margin-top: 6px;
+}
+#simproba-advanced-panel .simproba-adv-status.is-ok { color: #007017; }
+#simproba-advanced-panel .simproba-adv-status.is-error { color: #8a2424; }
+@media screen and (max-width: 782px) {
+    #simproba-advanced-panel .simproba-adv-row {
+        grid-template-columns: 1fr;
+    }
+}

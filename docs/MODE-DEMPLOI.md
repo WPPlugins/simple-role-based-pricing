@@ -65,12 +65,13 @@ Vous pouvez replier ou réordonner les blocs de cet écran. Cela ne change que *
 Quand plusieurs prix pourraient s’appliquer, l’ordre est :
 
 1. **Promo WooCommerce native** sur le produit — la règle de rôle **ne se superpose pas** à un prix soldé.
-2. **Prix individuel** — défini sur le profil WordPress (voir plus bas). Il bat le rôle.
-3. **Règle de catégorie** — si Apply To = catégories et que le produit est dans une catégorie sélectionnée.
-4. **Règle « tous les produits »** du rôle — si Apply To = all products.
-5. **Prix catalogue** — invités, rôle désactivé, produit hors catégories, prix régulier vide.
+2. **Prix saisi sur le produit ou la variation pour ce rôle** — seulement avec les options avancées activées (section 10).
+3. **Prix individuel** — défini sur le profil WordPress (voir plus bas). Il bat le rôle.
+4. **Règle de catégorie** — si Apply To = catégories et que le produit est dans une catégorie sélectionnée.
+5. **Règle « tous les produits »** du rôle — si Apply To = all products.
+6. **Prix catalogue** — invités, rôle désactivé, produit hors catégories, prix régulier vide.
 
-Produits variables : chaque **variation** est tarifée. Le produit parent garde la fourchette min–max de WooCommerce.
+Produits variables : chaque **variation** est tarifée, et le parent affiche la fourchette min–max des prix que **ce client** paie.
 
 Panier : les totaux sont recalculés à la connexion, donc un panier invité prend le prix de rôle après login.
 
@@ -122,7 +123,7 @@ Les logs de debug ne s’écrivent que si `WP_DEBUG` et `WP_DEBUG_LOG` sont à t
 
 ## 8. Ce que ce plugin ne fait pas
 
-- Il ne cache pas les prix ni le bouton Ajouter au panier (mode catalogue).
+- Il ne cache pas les prix ni le bouton Ajouter au panier, sauf si vous activez **Visiteurs non connectés** dans les options avancées.
 - Il ne crée pas de rôles.
 - Il ne modifie pas les prix depuis la liste produits (pas de Quick Edit / édition groupée).
 - Il ne se superpose pas à un prix soldé WooCommerce.
@@ -159,3 +160,16 @@ Ce sont d’autres jobs. Ici le job est : **ce rôle paie ce prix**.
 - « Enlève la remise du rôle subscriber. »
 
 Entrées de `set-role-discount` : `role` (slug), `discount_type` (`percentage` / `fixed` / `fixed_price`), `discount_value`, `categories` optionnel (IDs, slugs ou noms `product_cat` ; vide = tout le catalogue), `date_start` / `date_end` optionnels, `enabled` optionnel (défaut true).
+
+---
+
+## 10. Options avancées (facultatif)
+
+L’écran de base reste aussi simple qu’avant. Si vous avez besoin de plus, cochez **Options avancées** sous **WooCommerce → Réglages → Role Based Pricing** puis enregistrez. Décochez : le plugin revient aussitôt au comportement de base ; ce que vous avez saisi est conservé, pas supprimé.
+
+- **Visiteurs non connectés** : masque les prix et le bouton Ajouter au panier ; le visiteur voit un lien « Connectez-vous pour voir les prix » (texte modifiable). Cela masque les prix dans les pages de la boutique ; ce n’est pas une protection de vos données.
+- **Prix montré aux clients connectés** : prix normal barré puis leur prix (par défaut), ou leur prix seul.
+- **Client avec plusieurs rôles** : le premier rôle qui a une règle l’emporte (par défaut), ou le prix le plus bas l’emporte.
+- **Sous-catégories** : une règle sur une catégorie couvre aussi ses sous-catégories.
+- **Prix par rôle sur un produit ou une variation** : sous le prix promo, un champ par rôle. Le prix saisi là l’emporte sur la règle du rôle. Une promo WooCommerce native l’emporte encore sur lui.
+- **CSV** : dans **Produits → Exporter / Importer**, une colonne par rôle, nommée `Role price: <slug du rôle>`. À l’import, une cellule vide laisse le prix tel quel ; pour retirer un prix, videz le champ sur le produit.

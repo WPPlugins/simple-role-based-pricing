@@ -1,5 +1,15 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-10-16 - version 2.7.0
+* Added: "Advanced options" switch (option simproba_advanced_mode, off by default). Off = behaviour of 2.6.2; data typed while on is kept.
+* Added (advanced): guest mode (simproba_guest_mode: hides price, Add to cart and structured-data offers for logged-out visitors), display mode (strike | price only), multi-role strategy (first | lowest), subcategories, per-product and per-variation role prices (meta _simproba_role_prices, priority: native sale > product price > user exception > category rule > all-products rule), CSV columns "Role price: <role>" via the WooCommerce product exporter and importer.
+* Fix: woocommerce_variation_prices_price / _sale_price and woocommerce_get_variation_prices_hash are filtered; the hash carries the roles and a rules version (option simproba_rules_version, changed on every write).
+* Fix: sale price filter returns a sale price only for a real reduction (Mo5).
+* Fix: prices rounded to wc_get_price_decimals(); strike/ins prices use wc_get_price_to_display().
+* Fix: individual exception with an unknown type is ignored instead of cancelling the role rule (Mo8).
+* Tweak: AI Generate confirmation, 20 requests / 10 minutes per user, fixed price 0 refused (Mo9).
+* Tweak: uninstall also removes the new options and _simproba_role_prices.
+
 2026-10-15 - version 2.6.2
 * Performance: one shared Simproba_Price_Calculator instance (display.php created a new one per price, re-registering every hook) and rules read once per request, flushed after any write.
 * Security: category settings are rebuilt server-side (term ID, whitelisted type, numeric value); admin.js builds category rows and the Enable / discount fields with DOM nodes instead of innerHTML (stored XSS).

@@ -65,12 +65,13 @@ You can collapse or reorder the blocks on this screen. That only changes *your* 
 When several prices could apply, the plugin uses this order:
 
 1. **Native WooCommerce sale** on the product — the role rule does **not** stack on a sale price.
-2. **Individual user price** — set on the WordPress profile (see below). Beats the role.
-3. **Category rule** — if Apply To is categories and the product is in a selected category.
-4. **All-products role rule** — if Apply To is all products.
-5. **Regular catalog price** — guests, disabled roles, products outside the selected categories, empty regular price.
+2. **Price typed on the product or variation for this role** — only with the advanced options on (section 10).
+3. **Individual user price** — set on the WordPress profile (see below). Beats the role.
+4. **Category rule** — if Apply To is categories and the product is in a selected category.
+5. **All-products role rule** — if Apply To is all products.
+6. **Regular catalog price** — guests, disabled roles, products outside the selected categories, empty regular price.
 
-Variable products: each **variation** is priced. The parent product keeps WooCommerce’s min–max range.
+Variable products: each **variation** is priced, and the parent shows the min–max range of the prices **this customer** pays.
 
 Cart: totals are recalculated when the customer logs in, so a guest cart picks up the role price after sign-in.
 
@@ -122,7 +123,7 @@ Debug logging only runs when `WP_DEBUG` and `WP_DEBUG_LOG` are both true. Messag
 
 ## 8. What this plugin does not do
 
-- It does not hide prices or the Add to cart button (catalog mode).
+- It does not hide prices or the Add to cart button, unless you turn on **Visitors not logged in** in the advanced options.
 - It does not create user roles.
 - It does not edit prices from the product list (no Quick Edit / bulk edit).
 - It does not stack on top of a WooCommerce sale price.
@@ -159,3 +160,16 @@ On WordPress 6.9 or later you can drive the same role rules from an AI assistant
 - “Remove the discount for role subscriber.”
 
 `set-role-discount` inputs: `role` (slug), `discount_type` (`percentage` / `fixed` / `fixed_price`), `discount_value`, optional `categories` (product_cat IDs, slugs, or names; empty = all products), optional `date_start` / `date_end`, optional `enabled` (default true).
+
+---
+
+## 10. Advanced options (optional)
+
+The basic screen stays as simple as it is. If you need more, open the **Advanced options** block at the bottom of **WooCommerce → Settings → Role Based Pricing** (also listed in the Context panel) and tick **Turn on advanced options**. It applies instantly, no Save click. Untick it and the plugin goes back to the basic behaviour at once; what you typed is kept, not deleted.
+
+- **Visitors not logged in**: hide prices and the Add to cart button; visitors see a "Log in to see prices" link (you can change the text). This hides prices on the shop pages. It is not a protection for your data.
+- **Price shown to logged-in customers**: the regular price struck through then their price (default), or their price only.
+- **Customer with several roles**: the first role that has a rule wins (default), or the lowest price wins.
+- **Subcategories**: a rule on a category also covers its subcategories.
+- **Prices per role on a product or a variation**: under the sale price, one field per role. A price typed there wins over the role rule. A native WooCommerce sale still wins over it.
+- **CSV**: in **Products → Export / Import** there is one column per role, named `Role price: <role slug>`. On import, an empty cell leaves the price as it is; to remove a price, clear the field on the product.

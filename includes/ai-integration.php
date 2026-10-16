@@ -116,6 +116,17 @@ function simproba_ai_check_parse($prompt, $current_role) {
         );
     }
 
+    // Each reading is a paid call to the AI provider: cap how often one account can ask.
+    $limit_key = 'simproba_ai_rl_' . get_current_user_id();
+    $used      = (int) get_transient($limit_key);
+    if ($used >= 20) {
+        return array(
+            'status' => 'fail',
+            'detail' => __('Too many requests. Try again in a few minutes.', 'simple-role-based-pricing'),
+        );
+    }
+    set_transient($limit_key, $used + 1, 10 * MINUTE_IN_SECONDS);
+
     $payload = simproba_ai_extract_rule_from_prompt($prompt, $current_role);
 
     if (is_wp_error($payload)) {
@@ -155,6 +166,15 @@ function simproba_ai_check_save($raw) {
         return array(
             'status' => 'fail',
             'detail' => __('Nothing to save. Parse the sentence first.', 'simple-role-based-pricing'),
+        );
+    }
+
+    // A zero fixed price would make the products free: set that one by hand, not from a sentence.
+    if (isset($payload['discount_type']) && $payload['discount_type'] === 'fixed_price'
+        && (!isset($payload['discount_value']) || (float) $payload['discount_value'] <= 0)) {
+        return array(
+            'status' => 'fail',
+            'detail' => __('A fixed price of zero is not saved from a sentence. Set it by hand if you really want free products.', 'simple-role-based-pricing'),
         );
     }
 

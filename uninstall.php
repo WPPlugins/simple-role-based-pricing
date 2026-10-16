@@ -1,7 +1,7 @@
 <?php
 /**
  * Runs when the plugin is deleted from the Plugins screen.
- * Removes the pricing rules table, the options and the per-user settings.
+ * Removes the pricing rules table, the options, the per-user settings and the prices typed on products.
  */
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
@@ -17,6 +17,11 @@ function simproba_uninstall_current_site() {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}simproba_settings" );
 
 	delete_option( 'simproba_version' );
+	foreach ( array( 'advanced_mode', 'guest_mode', 'guest_message', 'display_mode', 'multi_role', 'include_subcats', 'rules_version' ) as $simproba_option ) {
+		delete_option( 'simproba_' . $simproba_option );
+	}
+	// Prices per role typed on products and variations.
+	delete_post_meta_by_key( '_simproba_role_prices' );
 	delete_option( 'simproba_installed_date' );
 	wp_clear_scheduled_hook( 'simproba_check_discounts_event' );
 }

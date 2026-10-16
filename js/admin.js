@@ -22,6 +22,56 @@ document.addEventListener('DOMContentLoaded', function() {
     if (_roleSelEl)  _roleSelEl.addEventListener('change',  syncPanelInfo);
     if (_applySelEl) _applySelEl.addEventListener('change', syncPanelInfo);
 
+    /* --- Options avancées : appliquées dès le changement (AJAX), sans bouton Enregistrer --- */
+    (function() {
+        var panel = document.getElementById('simproba-advanced-panel');
+        var toggle = document.getElementById('simproba_advanced_mode');
+        if (!panel || !toggle) return;
+        var fields = panel.querySelector('.simproba-adv-fields');
+        var status = document.getElementById('simproba-adv-status');
+        var l10n = (typeof srbpL10n !== 'undefined') ? srbpL10n : {};
+        var ajax = (typeof ajaxurl !== 'undefined') ? ajaxurl : '';
+        var timer = null;
+
+        function say(msg, isError) {
+            if (!status) return;
+            status.textContent = msg;
+            status.className = 'simproba-adv-status' + (isError ? ' is-error' : ' is-ok');
+            clearTimeout(timer);
+            if (!isError) timer = setTimeout(function() { status.textContent = ''; }, 2500);
+        }
+        function showFields() {
+            if (fields) fields.hidden = !toggle.checked;
+        }
+        function save() {
+            var fd = new FormData();
+            fd.append('action', 'simproba_save_advanced');
+            fd.append('nonce', panel.getAttribute('data-nonce') || '');
+            panel.querySelectorAll('input[name], select[name]').forEach(function(el) {
+                if (el.type === 'checkbox') {
+                    if (el.checked) fd.append(el.name, el.value);
+                } else {
+                    fd.append(el.name, el.value);
+                }
+            });
+            return fetch(ajax, { method: 'POST', body: fd, credentials: 'same-origin' })
+                .then(function(r) { return r.json(); })
+                .then(function(res) {
+                    if (res && res.success) { say(l10n.adv_saved || 'Saved', false); return; }
+                    say(l10n.adv_failed || 'Could not save. Try again.', true);
+                })
+                .catch(function() { say(l10n.adv_failed || 'Could not save. Try again.', true); });
+        }
+
+        toggle.addEventListener('change', function() { showFields(); save(); });
+        panel.querySelectorAll('select, input[type="checkbox"]').forEach(function(el) {
+            if (el !== toggle) el.addEventListener('change', save);
+        });
+        var msg = document.getElementById('simproba_guest_message');
+        if (msg) msg.addEventListener('change', save);
+        showFields();
+    })();
+
     const form = document.getElementById('mainform');
     const saveButton = form ? form.querySelector('.woocommerce-save-button') : null;
     const roleSelector = document.getElementById('simproba_role_selector');
@@ -42,6 +92,7 @@ document.addEventListener('DOMContentLoaded', function() {
         'simproba-block-categories',
         'simproba-block-planning',
         'simproba-block-individual',
+        'simproba-block-advanced',
         'simproba-block-overview',
         'simproba-block-ai',
         'simproba-block-layout',
@@ -1180,6 +1231,24 @@ function initAiGenerator() {
                 setState(row, 'skip', labels.skip, '');
                 next(index + 1);
                 return;
+            }
+
+            // The model's reading is shown to the manager, who confirms before anything is written.
+            if (check === 'save' && parsedPayload) {
+                const summary = [
+                    parsedPayload.role || '',
+                    parsedPayload.discount_type || '',
+                    String(parsedPayload.discount_value !== undefined ? parsedPayload.discount_value : ''),
+                ].filter(Boolean).join(' · ');
+                const cats = Array.isArray(parsedPayload.categories) && parsedPayload.categories.length
+                    ? '\n' + parsedPayload.categories.join(', ')
+                    : '';
+                const question = (l10n.ai_confirm || 'Save this rule?') + '\n\n' + summary + cats;
+                if (!window.confirm(question)) {
+                    setState(row, 'skip', labels.skip, '');
+                    next(index + 1);
+                    return;
+                }
             }
 
             setState(row, 'loading', l10n.ai_checking || 'Checking…', '');
