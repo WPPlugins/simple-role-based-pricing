@@ -1,5 +1,14 @@
 *** Simple Role Based Pricing Changelog ***
 
+2026-12-01 - version 2.7.1
+* Fix: Simproba_Settings_Role_Pricing is declared only once (fatal if woocommerce_get_settings_pages ran twice).
+* Fix: price filters skip back-office requests, including admin-ajax calls whose referer is a wp-admin screen (order item add, quick edit); front-end admin-ajax calls keep role prices.
+* Fix: get_modified_price() returns false when nothing applies (guest, no rules, no matching rule) so earlier price filters are not overwritten.
+* Fix: variation prices hash carries the current hour when an enabled rule has dates.
+* Fix: removed the woocommerce_cart_needs_payment / woocommerce_order_needs_payment overrides (they could cancel WooCommerce Subscriptions' payment requirement).
+* Fix: abilities: non-finite value and date_end < date_start rejected.
+* Fix: blocks-order AJAX keeps scalar block ids only.
+
 2026-10-16 - version 2.7.0
 * Added: "Advanced options" switch (option simproba_advanced_mode, off by default). Off = behaviour of 2.6.2; data typed while on is kept.
 * Added (advanced): guest mode (simproba_guest_mode: hides price, Add to cart and structured-data offers for logged-out visitors), display mode (strike | price only), multi-role strategy (first | lowest), subcategories, per-product and per-variation role prices (meta _simproba_role_prices, priority: native sale > product price > user exception > category rule > all-products rule), CSV columns "Role price: <role>" via the WooCommerce product exporter and importer.

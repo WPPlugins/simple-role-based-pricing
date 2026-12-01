@@ -2,11 +2,10 @@
 
 /*
 Plugin Name: Simple Role Based Pricing
-Version: 2.7.0
+Version: 2.7.1
 Description: A lightweight WooCommerce plugin to set custom prices or discounts for products based on user roles.
 Author: tlloancy
 Requires at least: 5.0
-Tested up to: 7.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -21,7 +20,7 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
 
-define('SIMPROBA_VERSION', '2.7.0');
+define('SIMPROBA_VERSION', '2.7.1');
 define('SIMPROBA_META_ROLE_PRICES', '_simproba_role_prices');
 
 // Check WooCommerce (single site and network-activated)
@@ -66,7 +65,8 @@ add_action('wp_ajax_simproba_save_blocks_order', function() {
     $raw   = wp_unslash($_POST['order']);
     $order = json_decode($raw, true);
     if (is_array($order)) {
-        update_user_meta(get_current_user_id(), 'simproba_blocks_order', array_map('sanitize_text_field', $order));
+        $order = array_slice(array_map('sanitize_key', array_filter($order, 'is_scalar')), 0, 50);
+        update_user_meta(get_current_user_id(), 'simproba_blocks_order', array_values($order));
         $pinned = (isset($_POST['pinned']) && sanitize_text_field(wp_unslash($_POST['pinned'])) === '1') ? '1' : '0';
         update_user_meta(get_current_user_id(), 'simproba_categories_pinned', $pinned);
     }
@@ -163,18 +163,3 @@ function simproba_activate() {
     }
 }
 
-add_filter('woocommerce_cart_needs_payment', function($needs_payment, $cart) {
-    if ($cart->get_total('edit') == 0) {
-        simproba_debug_log('Bypassing payment for zero-total order');
-        return false;
-    }
-    return $needs_payment;
-}, 10, 2);
-
-add_filter('woocommerce_order_needs_payment', function($needs_payment, $order, $valid_order_statuses) {
-    if ($order->get_total() == 0) {
-        simproba_debug_log('Allowing zero-total order ID: %d', $order->get_id());
-        return false;
-    }
-    return $needs_payment;
-}, 10, 3);

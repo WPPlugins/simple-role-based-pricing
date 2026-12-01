@@ -2,9 +2,9 @@
 Contributors: tlloancy
 Tags: woocommerce, Role based pricing, wholesale pricing, prices by user role, discounts
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.7.0
+Stable tag: 2.7.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,15 @@ Yes, with **Advanced options** on. Each simple product and each variation gets o
 3. Overview of every role, including schedule status.
 
 == Changelog ==
+
+= 2.7.1 =
+* Fix: a fatal error could occur if WooCommerce built its settings tabs twice in one request.
+* Fix: adding a product to an order, quick edit and other admin AJAX calls no longer use the manager's own role prices; AJAX sent from a shop page still does.
+* Fix: when no rule applies (guests, no rule for the role), the plugin leaves the price alone instead of forcing the regular price, so other plugins' price adjustments are kept.
+* Fix: the cached price range of variable products follows rules with start or end dates (it was only refreshed on save).
+* Fix: the plugin no longer overrides other plugins' "needs payment" decisions (zero-total carts and orders are already handled by WooCommerce; subscriptions with a free first payment needed this).
+* Fix: Abilities and Generate refuse an end date before the start date and a non-finite discount value.
+* Fix: saving the block order no longer raises a warning on malformed input.
 
 = 2.7.0 (2026-10-16) =
 * Added: **Advanced options** switch (off by default). While it is off the plugin behaves as before; turning it off keeps everything you typed.

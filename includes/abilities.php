@@ -473,7 +473,7 @@ function simproba_ability_set_role_discount($input) {
     }
 
     $discount_value = isset($input['discount_value']) ? (float) $input['discount_value'] : 0.0;
-    if ($discount_value < 0) {
+    if (!is_finite($discount_value) || $discount_value < 0) {
         return new WP_Error(
             'invalid_discount',
             __('discount_value must be 0 or greater.', 'simple-role-based-pricing')
@@ -502,6 +502,13 @@ function simproba_ability_set_role_discount($input) {
     $date_end = simproba_ability_normalize_datetime(isset($input['date_end']) ? $input['date_end'] : '', 'date_end');
     if (is_wp_error($date_end)) {
         return $date_end;
+    }
+
+    if ($date_start !== '' && $date_end !== '' && strtotime($date_end) !== false && strtotime($date_start) !== false && strtotime($date_end) < strtotime($date_start)) {
+        return new WP_Error(
+            'invalid_date',
+            __('date_end must not be before date_start.', 'simple-role-based-pricing')
+        );
     }
 
     $enabled = true;

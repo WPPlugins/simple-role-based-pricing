@@ -4,6 +4,7 @@ defined('ABSPATH') or die('No direct access!');
 add_filter('woocommerce_get_settings_pages', 'simproba_add_settings_page', 30);
 
 function simproba_add_settings_page($settings) {
+    if (!class_exists('Simproba_Settings_Role_Pricing', false)) {
     class Simproba_Settings_Role_Pricing extends WC_Settings_Page {
         public function __construct() {
             $this->id = 'role_pricing';
@@ -614,6 +615,7 @@ function simproba_add_settings_page($settings) {
 
         parent::save();
         simproba_flush_rules_cache();
+    }
     }
     }
     $settings[] = new Simproba_Settings_Role_Pricing();

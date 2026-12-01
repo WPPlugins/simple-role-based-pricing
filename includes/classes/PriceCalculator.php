@@ -68,7 +68,7 @@ class Simproba_Price_Calculator {
      * Modifie les prix des articles directement dans l'objet panier
      */
     public function adjust_cart_item_prices($cart) {
-        if ( is_admin() && ! defined('DOING_AJAX') ) {
+        if ( is_admin() && ! wp_doing_ajax() ) {
             return;
         }
 
@@ -162,10 +162,10 @@ class Simproba_Price_Calculator {
                 return false;
             }
 
-            // Pas d'utilisateur connecté
+            // Pas d'utilisateur connecté : rien à modifier (le prix des autres filtres est conservé).
             if ( ! is_user_logged_in() ) {
                 unset( $is_calculating[$product_id] );
-                return $regular_price;
+                return false;
             }
 
             $user = wp_get_current_user();
@@ -200,7 +200,7 @@ class Simproba_Price_Calculator {
 
             if ( empty( $rules_results ) ) {
                 unset( $is_calculating[$product_id] );
-                return $regular_price;
+                return false;
             }
 
             $now           = current_time( 'timestamp' );
@@ -222,7 +222,7 @@ class Simproba_Price_Calculator {
             }
 
             unset( $is_calculating[$product_id] );
-            return ( $applied_price !== null ) ? $applied_price : $regular_price;
+            return ( $applied_price !== null ) ? $applied_price : false;
 
         } catch ( \Throwable $e ) {
             if ( isset( $product_id ) && isset( $is_calculating ) ) {
@@ -404,11 +404,27 @@ class Simproba_Price_Calculator {
     }
 
     /**
+     * Admin screens and AJAX calls made from them (adding a line to an order, quick edit, loading
+     * variations) must see the catalogue price: the manager's own roles are not the customer's.
+     * AJAX sent from a shop page (theme quick view...) still gets role prices.
+     */
+    private function is_backoffice_request() {
+        if ( ! is_admin() ) {
+            return false;
+        }
+        if ( ! wp_doing_ajax() ) {
+            return true;
+        }
+        $referer = wp_get_referer();
+        return $referer && 0 === strpos( $referer, admin_url() );
+    }
+
+    /**
      * Hook de filtrage du prix pour l'affichage frontal
      */
     public function modify_product_price( $price, $product ) {
         // Ne pas modifier en admin (sauf AJAX comme le panier latéral)
-        if ( is_admin() && ! wp_doing_ajax() && ! defined( 'DOING_CRON' ) ) {
+        if ( $this->is_backoffice_request() ) {
             return $price;
         }
 
@@ -428,7 +444,7 @@ class Simproba_Price_Calculator {
      * feeds test it).
      */
     public function modify_sale_price( $price, $product ) {
-        if ( is_admin() && ! wp_doing_ajax() && ! defined( 'DOING_CRON' ) ) {
+        if ( $this->is_backoffice_request() ) {
             return $price;
         }
         if ( defined( 'REST_REQUEST' ) && REST_REQUEST && current_user_can( 'manage_woocommerce' ) ) {
@@ -452,7 +468,7 @@ class Simproba_Price_Calculator {
      * @param WC_Product   $parent    The variable product.
      */
     public function modify_variation_range_price( $price, $variation = null, $parent = null ) {
-        if ( is_admin() && ! wp_doing_ajax() && ! defined( 'DOING_CRON' ) ) {
+        if ( $this->is_backoffice_request() ) {
             return $price;
         }
         if ( defined( 'REST_REQUEST' ) && REST_REQUEST && current_user_can( 'manage_woocommerce' ) ) {
@@ -476,6 +492,20 @@ class Simproba_Price_Calculator {
     }
 
     /**
+     * Does an enabled rule carry a start or end date? Then its price changes without any save,
+     * so the cached ranges are keyed by the hour.
+     */
+    private function has_scheduled_rules() {
+        foreach ( $this->get_active_rules() as $rule ) {
+            $global = $this->parse_rule_global( $rule['data'] );
+            if ( ! empty( $global['start'] ) || ! empty( $global['end'] ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * WooCommerce caches variable-product price ranges: the cache key must change with
      * the shopper's roles and with the rules, otherwise one role sees another one's range.
      */
@@ -491,6 +521,7 @@ class Simproba_Price_Calculator {
             'user'     => get_user_meta( $user->ID, '_simproba_custom_pricing', true ) ? (int) $user->ID : 0,
             'version'  => (string) get_option( 'simproba_rules_version', '' ),
             'advanced' => simproba_advanced_enabled() ? array( simproba_adv( 'multi_role' ), simproba_adv( 'include_subcats' ) ) : 0,
+            'window'   => $this->has_scheduled_rules() ? gmdate( 'YmdH' ) : 0,
         ) ) );
 
         return $hash;

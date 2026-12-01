@@ -1,6 +1,6 @@
 # Mode d’emploi — Simple Role Based Pricing
 
-*Version 2.6.2*
+*Version 2.7.1*
 
 Référence du quotidien. Si ce document est clair, vous pouvez faire tourner des prix gros, VIP ou membres sans toucher au PHP.
 
@@ -33,7 +33,7 @@ Le plugin ne crée pas de rôles. S’il vous faut un rôle `wholesale`, créez-
 - PHP 7.4 ou plus.
 - Les clients qui doivent voir un prix de rôle doivent être **connectés** et avoir ce rôle.
 
-Les visiteurs non connectés voient toujours le prix catalogue (prix régulier).
+Sans règle (visiteur non connecté, rôle désactivé), le prix déjà porté par le produit reste, y compris un prix posé par une autre extension.
 
 ---
 
@@ -69,7 +69,7 @@ Quand plusieurs prix pourraient s’appliquer, l’ordre est :
 3. **Prix individuel** — défini sur le profil WordPress (voir plus bas). Il bat le rôle.
 4. **Règle de catégorie** — si Apply To = catégories et que le produit est dans une catégorie sélectionnée.
 5. **Règle « tous les produits »** du rôle — si Apply To = all products.
-6. **Prix catalogue** — invités, rôle désactivé, produit hors catégories, prix régulier vide.
+6. **Aucune règle** — invité, rôle désactivé, produit hors des catégories choisies. Le prix déjà porté par le produit reste.
 
 Produits variables : chaque **variation** est tarifée, et le parent affiche la fourchette min–max des prix que **ce client** paie.
 

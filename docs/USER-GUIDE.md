@@ -1,6 +1,6 @@
 # User guide — Simple Role Based Pricing
 
-*Version 2.6.2*
+*Version 2.7.1*
 
 Day-to-day reference. If you understand this document, you can run wholesale, VIP, or member prices without touching PHP.
 
@@ -69,7 +69,7 @@ When several prices could apply, the plugin uses this order:
 3. **Individual user price** — set on the WordPress profile (see below). Beats the role.
 4. **Category rule** — if Apply To is categories and the product is in a selected category.
 5. **All-products role rule** — if Apply To is all products.
-6. **Regular catalog price** — guests, disabled roles, products outside the selected categories, empty regular price.
+6. **No rule** — a guest, a disabled role, or a product outside the selected categories. The price already on the product stays, including one set by another plugin.
 
 Variable products: each **variation** is priced, and the parent shows the min–max range of the prices **this customer** pays.
 
